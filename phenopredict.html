@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhenoPredict - Explore</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="phenopredict.css">
+</head>
+<body>
+    <canvas id="grass-canvas"></canvas>
+    <div class="container">
+        <header>
+            <h1 class="title">PhenoPredict</h1>
+            <a href="index.html" class="back-link">&larr; Back to Projects</a>
+        </header>
+
+        <main>
+            <section class="content-layout" style="margin-bottom: 6rem;">
+                <div class="image-container">
+                    <img src="assets/signup.png" alt="PhenoPredict Registration Portal" class="showcase-img">
+                </div>
+                <div class="text-container">
+                    <h2>Researcher Registration Portal</h2>
+                    <p>This page serves as the secure researcher registration portal for the PhenoPredict platform. New users can create an authenticated profile by providing their name, email address, and password, enabling access to advanced phenotype prediction and crop analysis services. The interface is designed with a modern bioinformatics-inspired theme to provide a seamless and professional onboarding experience for researchers and agricultural analysts.</p>
+                </div>
+            </section>
+
+            <section class="content-layout" style="margin-bottom: 6rem;">
+                <div class="text-container">
+                    <h2>Secure Login Gateway</h2>
+                    <p>This page functions as the secure login gateway for the PhenoPredict platform, allowing registered researchers and users to access the system using authenticated credentials. Once logged in, users can utilize genomic trait prediction, disease analysis, and phenotype data management features through an integrated research environment. The interface combines a futuristic agricultural design with streamlined accessibility to create a professional and intuitive user experience.</p>
+                </div>
+                <div class="image-container">
+                    <img src="assets/login.png" alt="PhenoPredict Login Gateway" class="showcase-img">
+                </div>
+            </section>
+
+            <section class="content-layout" style="margin-bottom: 6rem;">
+                <div class="image-container">
+                    <img src="assets/home.png" alt="PhenoPredict Central Dashboard" class="showcase-img">
+                </div>
+                <div class="text-container">
+                    <h2>Central Dashboard</h2>
+                    <p>This page serves as the central dashboard of the PhenoPredict platform, providing users with quick access to core research modules such as trait prediction, analytical visualization, and historical data management. Researchers can navigate through genomic analysis tools, monitor prediction workflows, and review archived phenotype results within a unified environment. The dashboard is designed to deliver an interactive and efficient workspace that supports data-driven agricultural and bioinformatics research.</p>
+                </div>
+            </section>
+
+            <section class="content-layout" style="margin-bottom: 6rem;">
+                <div class="text-container">
+                    <h2>Trait Predictor Module</h2>
+                    <p>This page represents the Trait Predictor module of the PhenoPredict platform, where users can upload genomic CSV datasets to generate phenotype and trait predictions using machine learning models. The system processes the uploaded SNP matrix through multiple analytical stages, including data ingestion, model execution, and report generation, while displaying real-time processing logs for monitoring. The interface is designed to simplify complex genomic analysis workflows and provide researchers with accurate, organized, and interactive prediction results.</p>
+                </div>
+                <div class="image-container">
+                    <img src="assets/traitprediction.png" alt="PhenoPredict Trait Predictor Module" class="showcase-img">
+                </div>
+            </section>
+
+            <section class="content-layout" style="margin-bottom: 6rem;">
+                <div class="image-container">
+                    <img src="assets/analytics.png" alt="PhenoPredict Analytics Core" class="showcase-img">
+                </div>
+                <div class="text-container">
+                    <h2>Analytics Core</h2>
+                    <p>This page functions as the Analytics Core of the PhenoPredict platform, where prediction outputs are transformed into interactive visual insights for deeper phenotype analysis. The dashboard presents graphical representations such as mean prediction charts, confidence distributions, and multivariate trait comparisons, enabling researchers to study relationships between multiple agricultural traits simultaneously. By converting raw prediction data into clear visual analytics, the system supports faster interpretation, comparative evaluation, and data-driven research decisions.</p>
+                </div>
+            </section>
+
+            <section class="content-layout" style="margin-bottom: 6rem;">
+                <div class="text-container">
+                    <h2>Data History Module</h2>
+                    <p>This page acts as the Data History module of the PhenoPredict platform, where previously generated phenotype prediction records are securely archived and organized for future reference. Users can review earlier analyses, compare prediction outputs across different sessions, and access detailed logs containing trait values, sample counts, and prediction summaries. The history system enables continuous research tracking, efficient record management, and long-term monitoring of genomic analysis results.</p>
+                </div>
+                <div class="image-container">
+                    <img src="assets/traithistory.png" alt="PhenoPredict Data History Module" class="showcase-img">
+                </div>
+            </section>
+
+            <section class="content-layout">
+                <div class="image-container">
+                    <img src="assets/diseaseprediction.png" alt="PhenoPredict Disease Predictor Module" class="showcase-img">
+                </div>
+                <div class="text-container">
+                    <h2>Disease Predictor Module</h2>
+                    <p>This page represents the Disease Predictor module of the PhenoPredict platform, where users can upload plant leaf images to identify possible crop diseases using deep learning–based image analysis. The system processes the uploaded image through an AI prediction pipeline and generates diagnostic results while displaying real-time processing updates in the system log panel. This module assists researchers and agricultural users in early disease detection, faster diagnosis, and improved crop health monitoring through intelligent visual analysis.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+    <button id="back-to-top" class="back-to-top-btn" title="Back to Top">
+        ↑
+    </button>
+    <script src="phenopredict.js"></script>
+</body>
+</html>

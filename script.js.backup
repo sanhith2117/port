@@ -1,0 +1,594 @@
+/* ==========================================================================
+   PROJECT CARDS & VISUALS SCRIPT
+   Handles project-specific visuals (3D DNA helix) and optional interactive cards.
+   Water, bubbles, and lakebed animations live separately in water-theme.js.
+   ========================================================================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Procedural weathered cold-steel plate texture matching the forged metal surface reference
+    function createSteelTextureDataUrl() {
+        const w = 440;
+        const h = 180;
+        const texCanvas = document.createElement('canvas');
+        texCanvas.width = w;
+        texCanvas.height = h;
+        const ctx = texCanvas.getContext('2d');
+        if (!ctx) return '';
+
+        // 1. Rich forged steel base lighting (bright chrome upper edge -> dark weathered steel lower body)
+        const baseGrad = ctx.createLinearGradient(0, 0, 95, h);
+        baseGrad.addColorStop(0.00, '#ffffff');
+        baseGrad.addColorStop(0.22, '#e2e9f1');
+        baseGrad.addColorStop(0.48, '#95a0ae');
+        baseGrad.addColorStop(0.74, '#56606d');
+        baseGrad.addColorStop(1.00, '#8993a0');
+        ctx.fillStyle = baseGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        let seed = 42917;
+        function rand() {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            return seed / 4294967296;
+        }
+
+        // 2. Organic mottled forged patina clouds (alternating darker slate & silver highlights)
+        for (let i = 0; i < 125; i++) {
+            const x = rand() * w;
+            const y = rand() * h;
+            const r = 14 + rand() * 40;
+            const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+            if (i % 2 === 0) {
+                g.addColorStop(0, `rgba(22, 27, 34, ${(0.09 + rand() * 0.16).toFixed(3)})`);
+            } else {
+                g.addColorStop(0, `rgba(255, 255, 255, ${(0.09 + rand() * 0.16).toFixed(3)})`);
+            }
+            g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 3. Soft upper metallic light sheen
+        const hotSpot = ctx.createRadialGradient(w * 0.50, h * 0.18, 6, w * 0.50, h * 0.18, h * 0.65);
+        hotSpot.addColorStop(0, 'rgba(255, 255, 255, 0.58)');
+        hotSpot.addColorStop(0.55, 'rgba(235, 242, 250, 0.20)');
+        hotSpot.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = hotSpot;
+        ctx.fillRect(0, 0, w, h);
+
+        // 4. Fine forged steel grain & subtle pitting (zero scratch lines across letters)
+        for (let i = 0; i < 3400; i++) {
+            const x = rand() * w;
+            const y = rand() * h;
+            const s = 0.6 + rand() * 1.5;
+            const light = rand() > 0.55;
+            ctx.fillStyle = light
+                ? `rgba(255, 255, 255, ${(0.06 + rand() * 0.18).toFixed(3)})`
+                : `rgba(16, 20, 26, ${(0.08 + rand() * 0.22).toFixed(3)})`;
+            ctx.fillRect(x, y, s, s);
+        }
+
+        return texCanvas.toDataURL('image/png');
+    }
+
+    // BHARATH fixed-slot fluid Gaussian wave typography: middle normal at rest, others thin, smoothly tracks cursor
+    const introName = document.getElementById('intro-name');
+    if (introName) {
+        const metalTexUrl = createSteelTextureDataUrl();
+        if (metalTexUrl) {
+            introName.style.setProperty('--metal-tex', `url("${metalTexUrl}")`);
+        }
+
+        const letters = Array.from(introName.querySelectorAll('.intro-letter'));
+        if (letters.length > 0) {
+            const restingThinSx = 0.26;
+            const maxWideSx = 0.96;
+            const minWght = 100;
+            const maxWght = 560; // Sleek medium-semibold stroke cap so tall bars never look blocky
+            const verticalSy = 2.15; // Tall monolithic letter height across the viewport
+            const defaultFocus = (letters.length - 1) / 2; // Center letter "R"
+
+            let slotCenters = [];
+            let isHovered = false;
+            let targetFocus = defaultFocus;
+            let curFocus = defaultFocus;
+            let velFocus = 0;
+            let targetIntensity = 0;
+            let curIntensity = 0;
+            let velIntensity = 0;
+
+            let rafId = null;
+            let lastTime = 0;
+
+            function computeGaussianState(idx, focusPos, intensity) {
+                const dist = idx - focusPos;
+                const bell = Math.exp(-0.38 * dist * dist) * intensity;
+                const wghtBell = Math.exp(-0.46 * dist * dist) * intensity;
+                const metalBell = Math.exp(-0.48 * dist * dist) * intensity;
+
+                return {
+                    sx: restingThinSx + (maxWideSx - restingThinSx) * bell,
+                    wght: minWght + (maxWght - minWght) * wghtBell,
+                    metal: metalBell
+                };
+            }
+
+            function renderLetters() {
+                for (let i = 0; i < letters.length; i++) {
+                    const el = letters[i];
+                    const st = computeGaussianState(i, curFocus, curIntensity);
+                    el.style.fontVariationSettings = `'wght' ${st.wght.toFixed(1)}`;
+                    el.style.transform = `scale(${st.sx.toFixed(4)}, ${verticalSy})`;
+                    el.style.setProperty('--metal-amt', st.metal.toFixed(3));
+                }
+            }
+
+            function lockFixedLetterSlots() {
+                for (let i = 0; i < letters.length; i++) {
+                    letters[i].style.width = '';
+                    letters[i].style.fontVariationSettings = `'wght' ${maxWght}`;
+                    letters[i].style.transform = 'none';
+                }
+                const naturalMaxWidths = letters.map(el => el.getBoundingClientRect().width);
+                for (let i = 0; i < letters.length; i++) {
+                    letters[i].style.width = `${(naturalMaxWidths[i] * maxWideSx).toFixed(2)}px`;
+                }
+                slotCenters = letters.map(el => {
+                    const r = el.getBoundingClientRect();
+                    return r.left + r.width * 0.5;
+                });
+            }
+
+            function getContinuousFocus(clientX) {
+                if (slotCenters.length === 0) return defaultFocus;
+                if (clientX <= slotCenters[0]) return 0;
+                const last = slotCenters.length - 1;
+                if (clientX >= slotCenters[last]) return last;
+
+                for (let i = 0; i < last; i++) {
+                    if (clientX >= slotCenters[i] && clientX <= slotCenters[i + 1]) {
+                        const span = Math.max(1, slotCenters[i + 1] - slotCenters[i]);
+                        return i + (clientX - slotCenters[i]) / span;
+                    }
+                }
+                return defaultFocus;
+            }
+
+            function stepAnimation(now) {
+                const dt = lastTime ? Math.min(0.033, (now - lastTime) / 1000) : 0.016;
+                lastTime = now;
+
+                // Critically damped smooth liquid springs on both focus position and intensity
+                const fStiff = 190;
+                const fDamp = 23;
+                const fAccel = (targetFocus - curFocus) * fStiff - velFocus * fDamp;
+                velFocus += fAccel * dt;
+                curFocus += velFocus * dt;
+
+                const iStiff = isHovered ? 210 : 120;
+                const iDamp = isHovered ? 24 : 20;
+                const iAccel = (targetIntensity - curIntensity) * iStiff - velIntensity * iDamp;
+                velIntensity += iAccel * dt;
+                curIntensity = Math.max(0, Math.min(1.08, curIntensity + velIntensity * dt));
+
+                renderLetters();
+
+                const settledFocus = Math.abs(targetFocus - curFocus) < 0.001 && Math.abs(velFocus) < 0.004;
+                const settledIntensity = Math.abs(targetIntensity - curIntensity) < 0.001 && Math.abs(velIntensity) < 0.004;
+
+                if (settledFocus && settledIntensity) {
+                    curFocus = targetFocus;
+                    velFocus = 0;
+                    curIntensity = targetIntensity;
+                    velIntensity = 0;
+                    renderLetters();
+                    rafId = null;
+                    lastTime = 0;
+                } else {
+                    rafId = requestAnimationFrame(stepAnimation);
+                }
+            }
+
+            function wakeAnimation() {
+                if (!rafId) {
+                    lastTime = performance.now();
+                    rafId = requestAnimationFrame(stepAnimation);
+                }
+            }
+
+            const fontsReady = document.fonts && document.fonts.ready
+                ? Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 400))])
+                : Promise.resolve();
+
+            fontsReady.then(() => {
+                lockFixedLetterSlots();
+                renderLetters();
+                introName.classList.add('is-ready');
+
+                const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (!prefersReducedMotion) {
+                    introName.addEventListener('mousemove', (e) => {
+                        const nextFocus = getContinuousFocus(e.clientX);
+                        if (!isHovered) {
+                            isHovered = true;
+                            targetIntensity = 1;
+                            if (curIntensity < 0.06) {
+                                curFocus = nextFocus;
+                                velFocus = 0;
+                            }
+                        }
+                        targetFocus = nextFocus;
+                        wakeAnimation();
+                    });
+
+                    introName.addEventListener('mouseleave', () => {
+                        isHovered = false;
+                        targetIntensity = 0;
+                        wakeAnimation();
+                    });
+                }
+
+                window.addEventListener('resize', () => {
+                    lockFixedLetterSlots();
+                    renderLetters();
+                }, { passive: true });
+            });
+        }
+    }
+
+    // 3D Canvas DNA Helix Generation (Phenopredict Card)
+    const dnaContainer = document.getElementById('dna-container');
+    if (dnaContainer) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 300;
+        canvas.height = 500;
+        canvas.className = 'dna-canvas';
+        dnaContainer.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        let angle = 0;
+        const r = 55;
+        const heightStr = 450;
+        const yOffset = 25;
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            angle += 0.003;
+
+            const segments = [];
+            const steps = 150;
+
+            for (let i = 0; i < steps; i++) {
+                const t1 = i / steps;
+                const t2 = (i + 1) / steps;
+
+                const y1 = yOffset + (t1 * heightStr);
+                const y2 = yOffset + (t2 * heightStr);
+
+                const a1 = t1 * Math.PI * 4.5 + angle;
+                const a2 = t2 * Math.PI * 4.5 + angle;
+
+                const p1_1 = { x: Math.cos(a1) * r, y: y1, z: Math.sin(a1) * r };
+                const p1_2 = { x: Math.cos(a2) * r, y: y2, z: Math.sin(a2) * r };
+
+                const p2_1 = { x: Math.cos(a1 + Math.PI) * r, y: y1, z: Math.sin(a1 + Math.PI) * r };
+                const p2_2 = { x: Math.cos(a2 + Math.PI) * r, y: y2, z: Math.sin(a2 + Math.PI) * r };
+
+                segments.push({
+                    type: 'backbone',
+                    color: '#ffe680',
+                    p1: p1_1,
+                    p2: p1_2,
+                    z: (p1_1.z + p1_2.z) / 2
+                });
+
+                segments.push({
+                    type: 'backbone',
+                    color: '#ffdb4d',
+                    p1: p2_1,
+                    p2: p2_2,
+                    z: (p2_1.z + p2_2.z) / 2
+                });
+
+                if (i % 6 === 0 && i > 0 && i < steps - 6) {
+                    segments.push({
+                        type: 'rung',
+                        color: 'rgba(255, 230, 128, 0.5)',
+                        p1: p1_1,
+                        p2: p2_1,
+                        z: (p1_1.z + p2_1.z) / 2
+                    });
+                }
+            }
+
+            segments.sort((a, b) => a.z - b.z);
+
+            const fov = 350;
+            const viewerDistance = 400;
+
+            ctx.lineCap = 'round';
+
+            segments.forEach(seg => {
+                const scale1 = fov / (viewerDistance - seg.p1.z);
+                const px1 = 150 + seg.p1.x * scale1;
+                const py1 = 200 + (seg.p1.y - 200) * scale1;
+
+                const scale2 = fov / (viewerDistance - seg.p2.z);
+                const px2 = 150 + seg.p2.x * scale2;
+                const py2 = 200 + (seg.p2.y - 200) * scale2;
+
+                ctx.beginPath();
+                ctx.moveTo(px1, py1);
+                ctx.lineTo(px2, py2);
+
+                const depthAlpha = Math.max(0.1, (seg.z + r) / (2 * r));
+
+                if (seg.type === 'backbone') {
+                    ctx.lineWidth = 6 * ((seg.z + r) / (2 * r) + 0.8);
+                    ctx.strokeStyle = seg.color;
+                    ctx.globalAlpha = depthAlpha * 0.5 + 0.3;
+                } else {
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = seg.color;
+                    ctx.globalAlpha = depthAlpha * 0.5 + 0.2;
+                }
+
+                ctx.stroke();
+            });
+
+            ctx.globalAlpha = 1.0;
+            requestAnimationFrame(draw);
+        }
+        draw();
+    }
+
+    // Spatial UI 3D Card Engine & Specular Cursor Light Tracking (applies only to cards without .non-interactive-card)
+    const projectCards = document.querySelectorAll('.card-content:not(.non-interactive-card)');
+    projectCards.forEach(card => {
+        let isHovered = false;
+        let rafId = null;
+        let targetX = 0, targetY = 0;
+        let currentX = 0, currentY = 0;
+
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            card.style.setProperty('--mouse-x', `${x}px`);
+            card.style.setProperty('--mouse-y', `${y}px`);
+
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            targetX = -((y - centerY) / centerY) * 8;
+            targetY = ((x - centerX) / centerX) * 8;
+
+            if (!isHovered) {
+                isHovered = true;
+                animateTilt();
+            }
+        });
+
+        function animateTilt() {
+            if (!isHovered && Math.abs(currentX) < 0.05 && Math.abs(currentY) < 0.05) {
+                card.style.setProperty('--rotate-x', '0deg');
+                card.style.setProperty('--rotate-y', '0deg');
+                cancelAnimationFrame(rafId);
+                return;
+            }
+
+            currentX += (targetX - currentX) * 0.14;
+            currentY += (targetY - currentY) * 0.14;
+
+            card.style.setProperty('--rotate-x', `${currentX.toFixed(2)}deg`);
+            card.style.setProperty('--rotate-y', `${currentY.toFixed(2)}deg`);
+
+            rafId = requestAnimationFrame(animateTilt);
+        }
+
+        card.addEventListener('mouseleave', () => {
+            isHovered = false;
+            targetX = 0;
+            targetY = 0;
+        });
+    });
+
+    // Ambient Golden Cursor Fog: softly trails pointer motion and fades away when still
+    (function initGoldCursorFog() {
+        const fogCanvas = document.getElementById('cursor-fog-canvas');
+        if (!fogCanvas) return;
+
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion) return;
+
+        const ctx = fogCanvas.getContext('2d');
+        if (!ctx) return;
+
+        let vw = window.innerWidth;
+        let vh = window.innerHeight;
+
+        function resizeFogCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            vw = window.innerWidth;
+            vh = window.innerHeight;
+            fogCanvas.width = vw * dpr;
+            fogCanvas.height = vh * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeFogCanvas();
+        window.addEventListener('resize', resizeFogCanvas, { passive: true });
+
+        const goldShades = [
+            { core: '255, 232, 150', mid: '255, 204, 52', outer: '186, 130, 12' },
+            { core: '255, 240, 178', mid: '245, 192, 48', outer: '164, 112, 10' },
+            { core: '255, 222, 120', mid: '226, 168, 28', outer: '142, 92, 6' }
+        ];
+
+        const puffs = [];
+        const maxPuffs = 92;
+
+        let hasCursor = false;
+        let targetX = vw * 0.5;
+        let targetY = vh * 0.5;
+        let fogX = targetX;
+        let fogY = targetY;
+        let lastEventX = targetX;
+        let lastEventY = targetY;
+        let lastEmitX = targetX;
+        let lastEmitY = targetY;
+
+        let lastMoveTime = 0;
+        let activity = 0;
+        let emitCooldown = 0;
+        let rafId = null;
+        let lastTime = 0;
+
+        function spawnPuff(x, y, vx, vy, strength) {
+            if (puffs.length >= maxPuffs) puffs.shift();
+            const shade = goldShades[Math.floor(Math.random() * goldShades.length)];
+            const angle = Math.random() * Math.PI * 2;
+            const driftSpeed = 8 + Math.random() * 18;
+            puffs.push({
+                x: x + (Math.random() - 0.5) * 24,
+                y: y + (Math.random() - 0.5) * 24,
+                vx: vx * 0.08 + Math.cos(angle) * driftSpeed,
+                vy: vy * 0.08 + Math.sin(angle) * driftSpeed - 7,
+                r: 42 + Math.random() * 44,
+                growth: 28 + Math.random() * 28,
+                alpha: (0.092 + Math.random() * 0.068) * strength,
+                age: 0,
+                life: 1.35 + Math.random() * 0.75,
+                phase: Math.random() * Math.PI * 2,
+                shade
+            });
+        }
+
+        function drawSoftMist(x, y, radius, shade, alpha) {
+            if (alpha <= 0.001 || radius <= 1) return;
+            const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+            g.addColorStop(0.0, `rgba(${shade.core}, ${alpha.toFixed(4)})`);
+            g.addColorStop(0.38, `rgba(${shade.mid}, ${(alpha * 0.62).toFixed(4)})`);
+            g.addColorStop(0.72, `rgba(${shade.outer}, ${(alpha * 0.22).toFixed(4)})`);
+            g.addColorStop(1.0, `rgba(${shade.outer}, 0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function stepFog(now) {
+            const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+            lastTime = now;
+
+            const idleSec = (now - lastMoveTime) * 0.001;
+            if (idleSec > 0.14) {
+                // Smoothly fade out fog when cursor stops moving
+                activity *= Math.exp(-2.6 * dt);
+                if (activity < 0.003) activity = 0;
+            }
+
+            // Smooth slow follow behind actual pointer
+            const follow = 1 - Math.exp(-6.8 * dt);
+            const prevFogX = fogX;
+            const prevFogY = fogY;
+            fogX += (targetX - fogX) * follow;
+            fogY += (targetY - fogY) * follow;
+
+            const fogVx = dt > 0 ? (fogX - prevFogX) / dt : 0;
+            const fogVy = dt > 0 ? (fogY - prevFogY) / dt : 0;
+
+            emitCooldown -= dt;
+            const trailDist = Math.hypot(fogX - lastEmitX, fogY - lastEmitY);
+            if (activity > 0.03 && (trailDist >= 6 || emitCooldown <= 0)) {
+                spawnPuff(fogX, fogY, fogVx, fogVy, activity);
+                if (activity > 0.35) {
+                    spawnPuff(fogX, fogY, fogVx, fogVy, activity * 0.85);
+                }
+                lastEmitX = fogX;
+                lastEmitY = fogY;
+                emitCooldown = 0.032;
+            }
+
+            ctx.clearRect(0, 0, vw, vh);
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+
+            // Soft lush core mist around trailing fog head
+            if (hasCursor && activity > 0.005) {
+                drawSoftMist(
+                    fogX,
+                    fogY,
+                    88 + activity * 58,
+                    goldShades[0],
+                    activity * 0.145
+                );
+            }
+
+            const fadeFactor = idleSec > 0.14 ? 0.85 : 1;
+            for (let i = puffs.length - 1; i >= 0; i--) {
+                const p = puffs[i];
+                p.age += dt;
+                if (p.age >= p.life) {
+                    puffs.splice(i, 1);
+                    continue;
+                }
+
+                const t = p.age / p.life;
+                const drag = Math.pow(0.25, dt);
+                p.vx *= drag;
+                p.vy *= drag;
+                p.x += (p.vx + Math.sin(now * 0.002 + p.phase) * 7) * dt;
+                p.y += p.vy * dt;
+                p.r += p.growth * dt;
+
+                const envelope = Math.sin(Math.min(1, t * 2.8) * Math.PI * 0.5) * Math.pow(1 - t, 1.55);
+                const drawAlpha = p.alpha * envelope * fadeFactor;
+                drawSoftMist(p.x, p.y, p.r, p.shade, drawAlpha);
+            }
+
+            if (activity > 0.003 || puffs.length > 0) {
+                rafId = requestAnimationFrame(stepFog);
+            } else {
+                rafId = null;
+                lastTime = 0;
+            }
+        }
+
+        function wakeFog() {
+            if (!rafId) {
+                lastTime = performance.now();
+                rafId = requestAnimationFrame(stepFog);
+            }
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            if (!hasCursor) {
+                hasCursor = true;
+                targetX = fogX = lastEventX = lastEmitX = e.clientX;
+                targetY = fogY = lastEventY = lastEmitY = e.clientY;
+                lastMoveTime = performance.now();
+                return;
+            }
+
+            const dx = e.clientX - lastEventX;
+            const dy = e.clientY - lastEventY;
+            const moveDist = Math.hypot(dx, dy);
+            lastEventX = e.clientX;
+            lastEventY = e.clientY;
+            targetX = e.clientX;
+            targetY = e.clientY;
+
+            if (moveDist >= 1.2) {
+                lastMoveTime = performance.now();
+                // Smoothly awaken fog even on slow movement
+                activity = Math.min(1, activity + Math.min(0.32, 0.06 + moveDist * 0.012));
+                wakeFog();
+            }
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', () => {
+            lastMoveTime = 0;
+        });
+    })();
+});
