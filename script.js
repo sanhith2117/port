@@ -420,13 +420,13 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('resize', resizeFogCanvas, { passive: true });
 
         const goldShades = [
-            { core: '255, 232, 150', mid: '255, 204, 52', outer: '186, 130, 12' },
-            { core: '255, 240, 178', mid: '245, 192, 48', outer: '164, 112, 10' },
-            { core: '255, 222, 120', mid: '226, 168, 28', outer: '142, 92, 6' }
+            { core: '255, 255, 255', mid: '224, 228, 235', outer: '160, 168, 178' },
+            { core: '248, 250, 252', mid: '210, 216, 224', outer: '148, 156, 166' },
+            { core: '240, 244, 248', mid: '200, 208, 216', outer: '136, 144, 154' }
         ];
 
         const puffs = [];
-        const maxPuffs = 92;
+        const maxPuffs = 70;
 
         let hasCursor = false;
         let targetX = vw * 0.5;
@@ -449,16 +449,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const shade = goldShades[Math.floor(Math.random() * goldShades.length)];
             const angle = Math.random() * Math.PI * 2;
             const driftSpeed = 8 + Math.random() * 18;
+            const initVx = vx * 0.08 + Math.cos(angle) * driftSpeed;
+            const initVy = vy * 0.08 + Math.sin(angle) * driftSpeed - 7;
             puffs.push({
-                x: x + (Math.random() - 0.5) * 24,
-                y: y + (Math.random() - 0.5) * 24,
-                vx: vx * 0.08 + Math.cos(angle) * driftSpeed,
-                vy: vy * 0.08 + Math.sin(angle) * driftSpeed - 7,
-                r: 42 + Math.random() * 44,
-                growth: 28 + Math.random() * 28,
-                alpha: (0.092 + Math.random() * 0.068) * strength,
+                x: x + (Math.random() - 0.5) * 18,
+                y: y + (Math.random() - 0.5) * 18,
+                vx: initVx,
+                vy: initVy,
+                angle: Math.atan2(initVy, initVx),
+                r: 32 + Math.random() * 32,
+                growth: 17 + Math.random() * 20,
+                alpha: (0.068 + Math.random() * 0.046) * strength,
                 age: 0,
-                life: 1.35 + Math.random() * 0.75,
+                life: 1.6 + Math.random() * 0.9,
                 phase: Math.random() * Math.PI * 2,
                 shade
             });
@@ -519,9 +522,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 drawSoftMist(
                     fogX,
                     fogY,
-                    88 + activity * 58,
+                    62 + activity * 38,
                     goldShades[0],
-                    activity * 0.145
+                    activity * 0.095
                 );
             }
 
@@ -592,3 +595,34 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     })();
 });
+
+/* Nav indicator: sliding bar that follows the section currently in view */
+(function () {
+    const nav = document.querySelector('.intro-nav');
+    const indicator = document.querySelector('.nav-indicator');
+    if (!nav || !indicator) return;
+    const links = Array.from(nav.querySelectorAll('a'));
+
+    function update() {
+        const probe = window.scrollY + window.innerHeight * 0.35;
+        let current = links[0];
+        links.forEach((link) => {
+            const sec = document.querySelector(link.getAttribute('href'));
+            if (sec && sec.offsetTop <= probe) current = link;
+        });
+        links.forEach((link) => link.classList.toggle('active', link === current));
+        const r = current.getBoundingClientRect();
+        const navR = nav.getBoundingClientRect();
+        indicator.style.left = (r.left - navR.left) + 'px';
+        indicator.style.width = r.width + 'px';
+
+        // Fade the nav out slowly once past the end of the work section
+        const workSec = document.querySelector('#work');
+        const pastWork = workSec && (probe > workSec.offsetTop + workSec.offsetHeight);
+        nav.classList.toggle('nav-hidden', !!pastWork);
+    }
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+})();

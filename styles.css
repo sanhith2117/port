@@ -90,21 +90,116 @@ body {
     top: clamp(0.6rem, 1.2vw, 1rem);
 }
 
+/* Top-right nav bar — fixed so it stays visible on scroll */
+.intro-nav {
+    position: fixed;
+    top: clamp(0.6rem, 1.2vw, 1rem);
+    right: clamp(0.75rem, 1.5vw, 1.25rem);
+    display: flex;
+    gap: clamp(1rem, 2.2vw, 2rem);
+    z-index: 50;
+    transition: opacity 0.9s ease, visibility 0.9s ease;
+}
+
+/* Slowly disappears once scrolled past the work section */
+.intro-nav.nav-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.intro-nav a {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(0.62rem, 0.9vw, 0.78rem);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: rgba(226, 232, 240, 0.56);
+    transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+.intro-nav a:hover {
+    color: #ffffff;
+    text-shadow: 0 0 12px rgba(192, 192, 192, 0.8), 0 0 24px rgba(192, 192, 192, 0.4);
+}
+
+.intro-nav a.active {
+    color: #ffffff;
+}
+
+/* Sliding indicator bar under the active nav link */
+.nav-indicator {
+    position: absolute;
+    bottom: -7px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, #ffffff 25%, #c0c0c0 75%, transparent);
+    box-shadow: 0 0 8px rgba(192, 192, 192, 0.8), 0 0 16px rgba(192, 192, 192, 0.4);
+    transition: left 0.35s ease, width 0.35s ease;
+    pointer-events: none;
+}
+
 .intro-corner-bottom-left {
     bottom: clamp(0.6rem, 1.2vw, 1rem);
+}
+
+.intro-hero {
+    --name-fs: clamp(3.4rem, min(10.5vw, 19.5vh), 12.8rem);
+    position: relative;
+    left: -190px;  /* 5 cm left total (4cm + 1cm more) ≈ 190px */
+    top: -113px;   /* 3 cm up ≈ 113px */
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4rem);
+    z-index: 1;
+}
+
+.intro-hero-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* Quote beside the name — absolutely positioned so it never affects hero width/centering */
+.intro-quote {
+    position: absolute;
+    left: calc(100% + 90px);   /* right of the name column */
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(400px, 32vw);   /* use the open space on the right (+1 cm ≈ 38px wider) */
+    font-family: 'Great Vibes', cursive;
+    font-weight: 400;
+    font-style: normal;
+    font-size: clamp(1.5rem, 1.9vw, 1.85rem);
+    line-height: 1.9;   /* extra room so cursive descenders (y) are not clipped */
+    letter-spacing: 0.02em;
+    word-spacing: 0.12em;
+    text-align: left;
+    margin: 0;
+    padding: 0.12em 0.25em 0.22em 0.18em;   /* breathing room around glyph swashes for background-clip: text */
+    overflow: visible;
+    user-select: none;
+    background: linear-gradient(180deg, #ffffff 0%, #e6ebf1 30%, #c0c0c0 58%, #878f9a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 .intro-name {
     font-family: 'Outfit', sans-serif;
     font-weight: 100;
-    font-size: clamp(3.4rem, min(10.5vw, 19.5vh), 12.8rem);
+    font-size: var(--name-fs);
     line-height: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: clamp(3px, 0.4vw, 6px);
-    padding: 0.62em 0.2em;
-    margin: -0.62em -0.2em;
+    padding: 0.62em 0;
+    margin: 0;
     position: relative;
     z-index: 1;
     user-select: none;
@@ -115,6 +210,33 @@ body {
 
 .intro-name.is-ready {
     opacity: 1;
+}
+
+.intro-motto {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 1.6rem;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    text-align: left;
+    margin-top: 2rem;
+    margin-left: calc(0.18 * var(--name-fs));  /* Align with thin B glyph at rest (scale 0.26 from center) */
+    width: 100%;
+    position: relative;
+    top: -34px;   /* ~0.9 cm up total (0.5 cm + a bit more) ≈ 34px */
+    z-index: 2;
+    background: linear-gradient(180deg, #e2e6eb 0%, #b4bcc6 35%, #878f9a 60%, #565d67 100%);
+    background-size: 100% 260%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: motto-sheen 4s ease-in-out infinite alternate;
+}
+
+/* Sheen sweeps to and fro across the letters */
+@keyframes motto-sheen {
+    0%   { background-position: 50% 0%; }
+    100% { background-position: 50% 100%; }
 }
 
 .intro-letter {
@@ -779,3 +901,152 @@ h3 {
     pointer-events: none;
     z-index: 3;
 }
+
+/* Creative Developer vertical tagline facing inwards on left border */
+.intro-tagline {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%) rotate(180deg);
+    writing-mode: vertical-lr;
+    writing-orientation: mixed;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    font-size: 1.15rem;
+    letter-spacing: 3.5px;
+    background: linear-gradient(180deg, #ffffff 0%, #c0c0c0 50%, #ffffff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 20px rgba(192, 192, 192, 0.4), 0 0 40px rgba(192, 192, 192, 0.2);
+    animation: tagline-glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes tagline-glow {
+    0% {
+        text-shadow: 0 0 20px rgba(192, 192, 192, 0.4), 0 0 40px rgba(192, 192, 192, 0.2);
+        filter: brightness(1);
+    }
+    100% {
+        text-shadow: 0 0 30px rgba(192, 192, 192, 0.7), 0 0 60px rgba(192, 192, 192, 0.4);
+        filter: brightness(1.2);
+    }
+}
+
+.intro-tagline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -58px;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 48px;
+    border-radius: 2px;
+    background: linear-gradient(to bottom, transparent 0%, rgba(192, 192, 192, 0.75) 35%, #ffffff 50%, rgba(192, 192, 192, 0.75) 65%, transparent 100%);
+    background-size: 100% 300%;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.45), 0 0 26px rgba(192, 192, 192, 0.4);
+    animation: line-pulse 3s ease-in-out infinite alternate, line-shimmer 3s ease-in-out infinite alternate;
+}
+
+.intro-tagline::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -58px;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 48px;
+    border-radius: 2px;
+    background: linear-gradient(to top, transparent 0%, rgba(192, 192, 192, 0.75) 35%, #ffffff 50%, rgba(192, 192, 192, 0.75) 65%, transparent 100%);
+    background-size: 100% 300%;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.45), 0 0 26px rgba(192, 192, 192, 0.4);
+    animation: line-pulse 3s ease-in-out infinite alternate, line-shimmer 3s ease-in-out infinite alternate;
+}
+
+/* Light travels along the line, to and fro */
+@keyframes line-shimmer {
+    0%   { background-position: 50% 0%; }
+    100% { background-position: 50% 100%; }
+}
+
+@keyframes line-pulse {
+    0% {
+        opacity: 0.6;
+        box-shadow: 0 0 10px rgba(192, 192, 192, 0.6), 0 0 20px rgba(192, 192, 192, 0.3);
+    }
+    100% {
+        opacity: 1;
+        box-shadow: 0 0 15px rgba(192, 192, 192, 0.9), 0 0 30px rgba(192, 192, 192, 0.5);
+    }
+}
+
+/* Seamless looping marquee - cinematic silver theme */
+.intro-marquee {
+    position: absolute;
+    bottom: 116px;   /* 40px + 2 cm (76px) up */
+    left: 0;
+    right: 0;
+    overflow: hidden;
+    z-index: 5;
+    /* Cinematic edge fade */
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+    padding: 12px 0;
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-loop 30s linear infinite;
+}
+
+.marquee-set {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-right: 12px;
+    white-space: nowrap;
+}
+
+.mw {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 400;
+    font-size: 1rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #ffffff 0%, #c0c0c0 50%, #8a929c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 15px rgba(192, 192, 192, 0.4), 0 0 30px rgba(192, 192, 192, 0.2);
+    animation: word-glow 3s ease-in-out infinite alternate;
+}
+
+.msep {
+    color: #e8ecf0;
+    font-size: 0.7rem;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.6), 0 0 20px rgba(192, 192, 192, 0.4);
+    animation: sep-pulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes marquee-loop {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+@keyframes word-glow {
+    0% {
+        text-shadow: 0 0 15px rgba(192, 192, 192, 0.4), 0 0 30px rgba(192, 192, 192, 0.2);
+        filter: brightness(1);
+    }
+    100% {
+        text-shadow: 0 0 25px rgba(255, 255, 255, 0.6), 0 0 50px rgba(192, 192, 192, 0.4);
+        filter: brightness(1.15);
+    }
+}
+
+@keyframes sep-pulse {
+    0% { opacity: 0.5; transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1.1); }
+}&  
+ 
