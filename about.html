@@ -4,7 +4,1438 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+        body {
+            background: url("assets/Warped Black Hole Amid the Milky Way.png") no-repeat center center fixed;
+            background-size: cover;
+            background-color: #000;
+        }
+        .break-btn {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 1rem 3.2rem;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 16px;
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            cursor: pointer;
+            will-change: opacity, transform;   /* smoother fade compositing */
+            transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.15s ease;
+        }
+        .break-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+                        0 0 24px rgba(255, 255, 255, 0.25);
+        }
+        .break-btn:active {
+            transform: translate(-50%, -50%) scale(0.96);
+        }
+        .break-btn.fade-out {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.6s ease;   /* slow fade before disappearing */
+        }
+        /* Home page shown behind the puzzle pieces */
+        .bg-home {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.9s ease;
+            pointer-events: none;
+        }
+        .bg-home.show { opacity: 1; }
+        .bg-home.live { pointer-events: auto; }   /* home page becomes interactive after the fall */
+        /* A lone star in the first quarter, blended into the space background */
+        .star {
+            position: fixed;
+            left: 18%;
+            top: 22%;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.9),
+                        0 0 14px 4px rgba(200, 215, 255, 0.45),
+                        0 0 30px 8px rgba(160, 180, 255, 0.18);
+            pointer-events: auto;      /* clickable */
+            cursor: pointer;
+            z-index: 0;
+            animation: star-twinkle 3.2s ease-in-out infinite alternate;
+        }
+        /* Glassmorphism card that pops out of a clicked star, in the same quarter */
+        .star-card {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(226, 232, 240, 0.22);   /* thin silver, low opacity */
+            backdrop-filter: blur(18px) saturate(150%);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            color: rgba(255, 255, 255, 0.92);
+            font-family: 'Outfit', sans-serif;
+            z-index: 6;
+            opacity: 0;
+            transform: scale(0.85);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            pointer-events: none;
+        }
+        /* One big cinematic About card + normal mini cards */
+        .about-card {
+            width: clamp(460px, 56vw, 760px);    /* smaller, balanced */
+            min-height: 400px;
+            padding: clamp(1.3rem, 2.2vw, 1.9rem);
+            border-radius: 20px;
+        }
+        .mini-card {
+            width: clamp(260px, 30vw, 420px);
+            min-height: 180px;
+            padding: 1.4rem 1.6rem;
+            border-radius: 16px;
+        }
+        .interests-card {
+            width: clamp(460px, 56vw, 760px);
+            min-height: 0;
+            padding: clamp(1.3rem, 2.2vw, 1.9rem);
+            border-radius: 20px;
+        }
+
+        /* ===== Technical-interests card ===== */
+        .interests-body { position: relative; z-index: 2; }
+        .interests-topline {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .interests-topline .card-index { margin-bottom: 0; }
+        .topline-right {
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.26em;
+            color: #e8cf9a;                     /* champagne */
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .interests-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            margin-top: 1.3rem;
+            border-top: 1px solid rgba(226, 232, 240, 0.12);
+        }
+        .interest {
+            padding: 1.05rem 1.1rem 1.05rem 0;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.09);
+            transition: background 0.35s ease;
+        }
+        .interest:nth-child(odd)  { border-right: 1px solid rgba(226, 232, 240, 0.09); padding-right: 1.1rem; }
+        .interest:nth-child(even) { padding-left: 1.1rem; }
+        .interest:nth-child(n+3)  { border-bottom: 0; }
+        .interest:hover { background: rgba(255, 255, 255, 0.035); }
+        .interest-icon {
+            width: 22px;
+            height: 22px;
+            color: #d9c08a;                     /* muted champagne */
+            margin-bottom: 0.55rem;
+            transition: color 0.35s ease, transform 0.35s ease, filter 0.35s ease;
+        }
+        .interest:hover .interest-icon {
+            color: #f4e3bb;
+            transform: translateY(-2px);
+            filter: drop-shadow(0 0 6px rgba(232, 207, 154, 0.45));
+        }
+        .interest-title {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            color: rgba(255, 255, 255, 0.92);
+            margin-bottom: 0.3rem;
+            transition: color 0.35s ease;
+        }
+        .interest:hover .interest-title { color: #ffffff; }
+        .interest-desc {
+            font-size: 0.76rem;
+            font-weight: 300;
+            line-height: 1.55;
+            color: rgba(226, 232, 240, 0.55);
+        }
+        .interests-bottom {
+            text-align: center;
+            font-size: 0.62rem;
+            font-weight: 500;
+            letter-spacing: 0.26em;
+            color: rgba(226, 232, 240, 0.5);
+            padding-top: 0.2rem;
+        }
+
+        /* ===== Technology stack card (compact) ===== */
+        .stack-card {
+            width: clamp(320px, 38vw, 520px);
+            padding: clamp(1.2rem, 2vw, 1.7rem);
+            border-radius: 18px;
+        }
+        .stack-body { position: relative; z-index: 2; }
+        .stack-heading {
+            margin: 0 0 0.3rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            font-size: clamp(1.5rem, 2.4vw, 2rem);
+            line-height: 1.1;
+            color: #f2f4f7;
+        }
+        .stack-sub {
+            margin: 0 0 1.1rem;
+            font-size: 0.78rem;
+            font-weight: 300;
+            color: rgba(226, 232, 240, 0.55);
+        }
+        .stack-row {
+            display: flex;
+            align-items: baseline;
+            gap: 0.9rem;
+            padding: 0.55rem 0;
+        }
+        .stack-row + .stack-row { border-top: 1px solid rgba(226, 232, 240, 0.08); }
+        .stack-label {
+            flex: 0 0 92px;
+            font-size: 0.56rem;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            color: rgba(232, 207, 154, 0.75);   /* muted champagne */
+        }
+        .stack-chips { display: flex; flex-wrap: wrap; gap: 0.38rem; }
+        .chip {
+            font-size: 0.67rem;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            padding: 0.26rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(226, 232, 240, 0.16);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(226, 232, 240, 0.82);
+            cursor: default;
+            transition: border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+        }
+        .chip:hover {
+            border-color: rgba(232, 207, 154, 0.55);
+            color: #f4e3bb;
+            background: rgba(232, 207, 154, 0.06);
+            box-shadow: 0 0 10px rgba(232, 207, 154, 0.18);
+        }
+        .stack-footer {
+            text-align: center;
+            font-size: 0.58rem;
+            font-weight: 600;
+            letter-spacing: 0.24em;
+            color: rgba(226, 232, 240, 0.45);
+        }
+
+        /* ===== Gaming & personal interests card (fourth star) ===== */
+        .games-card {
+            width: clamp(400px, 46vw, 640px);          /* compact card */
+            min-height: 0;
+            padding: clamp(1.1rem, 1.8vw, 1.5rem);
+            border-radius: 20px;
+            --bx: 0px; --by: 0px;                       /* background parallax offsets */
+            background: linear-gradient(180deg, rgba(24, 27, 33, 0.60), rgba(11, 12, 15, 0.68));
+            box-shadow: 0 26px 70px rgba(0, 0, 0, 0.62),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                        inset 0 -42px 70px rgba(0, 0, 0, 0.35);   /* deeper bottom shadow */
+        }
+        /* cinematic atmosphere: warm top light + soft vignette, gently parallaxed */
+        .games-card::after {
+            content: '';
+            position: absolute;
+            inset: -26px;
+            border-radius: 24px;
+            background:
+                radial-gradient(90% 55% at 50% -8%, rgba(232, 207, 154, 0.11), transparent 62%),
+                radial-gradient(115% 100% at 50% 52%, transparent 52%, rgba(0, 0, 0, 0.44) 100%);
+            transform: translate(var(--bx), var(--by));
+            transition: transform 0.45s ease-out;
+            pointer-events: none;
+        }
+        .games-card::before { border-radius: 20px; }
+        .games-body { position: relative; z-index: 2; }
+        .games-heading {
+            margin: 0 0 0.15rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            font-size: clamp(1.45rem, 2.4vw, 1.8rem);
+            letter-spacing: 0.015em;
+            color: #f5f7fa;
+            line-height: 1.08;
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+        }
+        .games-subheading {
+            margin: 0.02rem 0 0.65rem;
+            font-family: 'Great Vibes', cursive;
+            font-weight: 400;
+            font-size: clamp(1.15rem, 1.9vw, 1.45rem);
+            color: #f0d9a6;
+            text-shadow: 0 0 14px rgba(232, 207, 154, 0.25);
+        }
+        .games-card .card-desc { line-height: 1.66; font-size: 0.8rem; }
+        /* Minecraft feature — pure typographic centerpiece, no images */
+        .mc-feature {
+            position: relative;
+            text-align: center;
+            padding: 1.35rem 0.8rem 1.25rem;
+            margin: 0.95rem 0 1.05rem;
+            border-top: 1px solid rgba(226, 232, 240, 0.12);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.12);
+            overflow: hidden;
+        }
+        .mc-feature::before {           /* faint champagne aura behind the title */
+            content: '';
+            position: absolute;
+            top: 8%; left: 50%;
+            width: 75%; height: 80%;
+            transform: translateX(-50%);
+            background: radial-gradient(closest-side, rgba(232, 207, 154, 0.13), transparent 75%);
+            pointer-events: none;
+        }
+        .mc-title {
+            position: relative;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 200;
+            font-size: clamp(1.55rem, 3.6vw, 2.4rem);
+            letter-spacing: 0.26em;
+            text-indent: 0.26em;         /* balances trailing letter-space so it stays centered */
+            line-height: 1;
+            background: linear-gradient(180deg, #ffffff 0%, #eef1f5 42%, #d9c69c 100%);  /* warm champagne base = subtle gold highlight */
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 22px rgba(232, 207, 154, 0.22));
+        }
+        /* ornamental divider between title and label */
+        .mc-ornament {
+            position: relative;
+            width: 48px;
+            height: 1px;
+            margin: 0.65rem auto 0.6rem;
+            background: linear-gradient(90deg, transparent, rgba(232, 207, 154, 0.7), transparent);
+        }
+        .mc-ornament::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 5px; height: 5px;
+            transform: translate(-50%, -50%) rotate(45deg);
+            background: #e8cf9a;
+            box-shadow: 0 0 8px rgba(232, 207, 154, 0.8);
+        }
+        .mc-fav {
+            position: relative;
+            margin-top: 0;
+            font-size: 0.56rem;
+            font-weight: 600;
+            letter-spacing: 0.32em;
+            text-indent: 0.32em;
+            color: #f0d9a6;
+            text-shadow: 0 0 12px rgba(232, 207, 154, 0.75), 0 0 30px rgba(232, 207, 154, 0.35);
+        }
+        .mc-desc {
+            position: relative;
+            max-width: 100%;              /* use the full width beside the centered title */
+            margin: 0.9rem auto 0;
+            line-height: 1.7;
+            font-size: 0.82rem;           /* slightly larger now that the line is wider */
+        }
+        .games-sub { margin-bottom: 0.7rem; }
+        .games-sub-title {
+            font-size: 0.56rem;
+            font-weight: 600;
+            letter-spacing: 0.24em;
+            color: rgba(232, 207, 154, 0.75);
+            margin-bottom: 0.25rem;
+        }
+        .game-line {
+            display: flex;
+            align-items: baseline;
+            gap: 0.85rem;
+            padding: 0.42rem 0.15rem;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.07);
+            transition: background 0.3s ease, padding-left 0.3s ease;
+        }
+        .game-line:last-child { border-bottom: 0; }
+        .game-line:hover { background: rgba(255, 255, 255, 0.035); padding-left: 0.55rem; }
+        .game-idx {
+            font-size: 0.56rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            color: rgba(232, 207, 154, 0.6);
+            transition: color 0.3s ease;
+        }
+        .game-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            color: rgba(240, 243, 247, 0.88);
+            transition: color 0.3s ease;
+        }
+        .game-line:hover .game-idx { color: #e8cf9a; }
+        .game-line:hover .game-name { color: #f0d9a6; }
+        .games-card .card-divider { margin: 0.8rem 0 0.7rem; }
+        /* refined footer for this card (scoped — stack card untouched) */
+        .games-card .stack-footer {
+            font-size: 0.56rem;
+            letter-spacing: 0.32em;
+            padding-left: 0.32em;        /* re-centers letter-spaced text */
+            color: rgba(226, 232, 240, 0.55);
+        }
+        /* staggered cinematic reveal of every block when the card opens */
+        .games-card.show .reveal { animation: rise-in 0.55s cubic-bezier(0.23, 1, 0.32, 1) both; }
+        .games-card.show .reveal:nth-child(1) { animation-delay: 0.04s; }
+        .games-card.show .reveal:nth-child(2) { animation-delay: 0.10s; }
+        .games-card.show .reveal:nth-child(3) { animation-delay: 0.16s; }
+        .games-card.show .reveal:nth-child(4) { animation-delay: 0.22s; }
+        .games-card.show .reveal:nth-child(5) { animation-delay: 0.30s; }
+        .games-card.show .reveal:nth-child(6) { animation-delay: 0.42s; }
+        .games-card.show .reveal:nth-child(7) { animation-delay: 0.52s; }
+        .games-card.show .reveal:nth-child(8) { animation-delay: 0.62s; }
+        .games-card.show .reveal:nth-child(9) { animation-delay: 0.70s; }
+        @keyframes rise-in {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Creative interests card (fifth star) ===== */
+        .creative-card {
+            width: clamp(400px, 46vw, 640px);          /* same compact size as games card */
+            min-height: 0;
+            padding: clamp(1.1rem, 1.8vw, 1.5rem);
+            border-radius: 20px;
+        }
+        .creative-body { position: relative; z-index: 2; }
+        .creative-heading {
+            margin: 0 0 0.55rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+            letter-spacing: 0.015em;
+            color: #f5f7fa;
+            line-height: 1.12;
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+        }
+        .creative-card .card-desc { line-height: 1.66; font-size: 0.8rem; }
+        .creative-icon {
+            width: 20px;
+            height: 20px;
+            color: #d9c08a;                     /* muted champagne */
+            margin-bottom: 0.45rem;
+        }
+        .creative-sec-title {
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0.35rem;
+        }
+        .creative-sec-title .sec-num { color: #e8cf9a; margin-right: 0.45rem; }
+        .creative-keys {
+            margin-top: 0.5rem;
+            font-size: 0.55rem;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            color: rgba(226, 232, 240, 0.45);
+        }
+        /* 01 drawing — prominent full-width block with CSS pencil strokes */
+        .creative-feature {
+            position: relative;
+            margin: 0.9rem 0 0.8rem;
+            padding: 0.85rem 0.95rem 0.9rem;
+            border: 1px solid rgba(226, 232, 240, 0.12);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            overflow: hidden;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+        .creative-feature:hover { background: rgba(255, 255, 255, 0.05); border-color: rgba(232, 207, 154, 0.25); }
+        .sketch-scribble {
+            position: absolute;
+            right: 10px;
+            top: 8px;
+            width: 74px;
+            height: 46px;
+            color: rgba(226, 232, 240, 0.28);
+            pointer-events: none;
+        }
+        .sketch-underline {
+            display: block;
+            width: 118px;
+            height: 7px;
+            margin: 2px 0 0.45rem;
+            color: rgba(232, 207, 154, 0.65);
+        }
+        /* 02 music + 03 movies — two smaller sections side by side */
+        .creative-duo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.7rem;
+        }
+        .creative-mini {
+            padding: 0.75rem 0.9rem 0.8rem;
+            border: 1px solid rgba(226, 232, 240, 0.1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+        .creative-mini:hover { background: rgba(255, 255, 255, 0.045); border-color: rgba(232, 207, 154, 0.22); }
+        /* music waveform — slow, subtle pulse */
+        .wave { display: flex; align-items: flex-end; gap: 3px; height: 16px; margin-bottom: 0.5rem; }
+        .wave span {
+            width: 3px;
+            background: rgba(232, 207, 154, 0.75);
+            border-radius: 2px;
+            transform-origin: bottom;
+            animation: wave-pulse 2.2s ease-in-out infinite;
+        }
+        .wave span:nth-child(1) { height: 6px;  animation-delay: 0s; }
+        .wave span:nth-child(2) { height: 12px; animation-delay: 0.25s; }
+        .wave span:nth-child(3) { height: 16px; animation-delay: 0.5s; }
+        .wave span:nth-child(4) { height: 10px; animation-delay: 0.75s; }
+        .wave span:nth-child(5) { height: 7px;  animation-delay: 1s; }
+        @keyframes wave-pulse {
+            0%, 100% { transform: scaleY(0.55); }
+            50%      { transform: scaleY(1); }
+        }
+        /* film strip — static sprocket holes */
+        .filmstrip {
+            height: 12px;
+            margin-bottom: 0.5rem;
+            border-top: 1px solid rgba(226, 232, 240, 0.2);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.2);
+            background: repeating-linear-gradient(90deg,
+                transparent 0 5px, rgba(226, 232, 240, 0.28) 5px 9px);
+        }
+        .creative-card .card-divider { margin: 0.85rem 0 0.7rem; }
+        .creative-card .stack-footer {
+            font-size: 0.56rem;
+            font-weight: 600;
+            letter-spacing: 0.32em;
+            padding-left: 0.32em;
+            color: rgba(226, 232, 240, 0.55);
+            text-align: center;
+        }
+        /* staggered reveal when the card opens */
+        .creative-card.show .reveal { animation: rise-in 0.55s cubic-bezier(0.23, 1, 0.32, 1) both; }
+        .creative-card.show .reveal:nth-child(1) { animation-delay: 0.04s; }
+        .creative-card.show .reveal:nth-child(2) { animation-delay: 0.10s; }
+        .creative-card.show .reveal:nth-child(3) { animation-delay: 0.16s; }
+        .creative-card.show .reveal:nth-child(4) { animation-delay: 0.24s; }
+        .creative-card.show .reveal:nth-child(5) { animation-delay: 0.34s; }
+        .creative-card.show .reveal:nth-child(6) { animation-delay: 0.44s; }
+        .creative-card.show .reveal:nth-child(7) { animation-delay: 0.54s; }
+
+        /* ===== Philosophy & future aspirations card (sixth star) — the quiet closing chapter ===== */
+        .philosophy-card {
+            width: clamp(400px, 46vw, 640px);
+            min-height: 0;
+            padding: clamp(1.1rem, 1.8vw, 1.5rem);
+            border-radius: 20px;
+        }
+        /* soft distant horizon glow — pure CSS, no images */
+        .philosophy-card::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 42%;
+            background:
+                linear-gradient(90deg, transparent, rgba(232, 207, 154, 0.30), transparent) 50% 0 / 72% 1px no-repeat,
+                radial-gradient(62% 130% at 50% 0%, rgba(232, 207, 154, 0.15), transparent 72%);
+            animation: horizon-breathe 7s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes horizon-breathe {
+            from { opacity: 0.55; }
+            to   { opacity: 1; }
+        }
+        .philosophy-body { position: relative; z-index: 2; }
+        .ph-heading {
+            margin: 0.1rem 0 0.1rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            font-size: clamp(2.1rem, 4.2vw, 3rem);     /* the main visual focus */
+            line-height: 1.05;
+            letter-spacing: 0.01em;
+            background: linear-gradient(180deg, #ffffff 0%, #eef1f5 45%, #d9c69c 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 24px rgba(232, 207, 154, 0.18));
+        }
+        .ph-sub {
+            margin: 0 0 0.7rem;
+            font-family: 'Great Vibes', cursive;
+            font-weight: 400;
+            font-size: clamp(1.15rem, 2vw, 1.5rem);
+            color: #f0d9a6;
+            text-shadow: 0 0 14px rgba(232, 207, 154, 0.25);
+        }
+        .philosophy-card .card-desc { line-height: 1.66; font-size: 0.8rem; }
+        /* three principles — clean rows with hairline dividers */
+        .ph-list {
+            margin-top: 1rem;
+            border-top: 1px solid rgba(226, 232, 240, 0.1);
+        }
+        .ph-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.85rem;
+            padding: 0.6rem 0.2rem;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.07);
+            transition: background 0.3s ease, padding-left 0.3s ease;
+        }
+        .ph-item:last-child { border-bottom: 0; }
+        .ph-item:hover { background: rgba(255, 255, 255, 0.03); padding-left: 0.5rem; }
+        .ph-icon {
+            width: 18px;
+            height: 18px;
+            flex: none;
+            margin-top: 2px;
+            color: #d9c08a;
+            transition: color 0.3s ease, filter 0.3s ease;
+        }
+        .ph-item:hover .ph-icon { color: #f4e3bb; filter: drop-shadow(0 0 5px rgba(232, 207, 154, 0.45)); }
+        .ph-title {
+            font-size: 0.64rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            color: rgba(255, 255, 255, 0.92);
+            margin-bottom: 0.2rem;
+            transition: color 0.3s ease;
+        }
+        .ph-title .sec-num {
+            color: #e8cf9a;
+            margin-right: 0.6rem;
+            padding-right: 0.6rem;
+            border-right: 1px solid rgba(232, 207, 154, 0.35);   /* clear divider between number and words */
+        }
+        .ph-item:hover .ph-title { color: #f0d9a6; }
+        .ph-item .card-desc { font-size: 0.76rem; line-height: 1.6; }
+        .philosophy-card .card-divider { margin: 0.85rem 0 0.7rem; }
+        .philosophy-card .stack-footer {
+            font-size: 0.56rem;
+            font-weight: 600;
+            letter-spacing: 0.32em;
+            padding-left: 0.32em;
+            color: rgba(226, 232, 240, 0.55);
+            text-align: center;
+        }
+        /* staggered reveal */
+        .philosophy-card.show .reveal { animation: rise-in 0.55s cubic-bezier(0.23, 1, 0.32, 1) both; }
+        .philosophy-card.show .reveal:nth-child(1) { animation-delay: 0.04s; }
+        .philosophy-card.show .reveal:nth-child(2) { animation-delay: 0.10s; }
+        .philosophy-card.show .reveal:nth-child(3) { animation-delay: 0.16s; }
+        .philosophy-card.show .reveal:nth-child(4) { animation-delay: 0.22s; }
+        .philosophy-card.show .reveal:nth-child(5) { animation-delay: 0.30s; }
+        .philosophy-card.show .reveal:nth-child(6) { animation-delay: 0.42s; }
+        .philosophy-card.show .reveal:nth-child(7) { animation-delay: 0.52s; }
+        .philosophy-card.show .ph-item:nth-child(1) { animation-delay: 0.34s; }
+        .philosophy-card.show .ph-item:nth-child(2) { animation-delay: 0.44s; }
+        .philosophy-card.show .ph-item:nth-child(3) { animation-delay: 0.54s; }
+        .star-card.show {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+        /* Cinematic touches: rotating gradient border + metallic title */
+        @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+        .star-card {
+            overflow: hidden;
+        }
+        .star-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            padding: 1px;
+            background: conic-gradient(from var(--angle),
+                transparent 0%, rgba(255,255,255,0.95) 12%,
+                rgba(192,192,192,0.5) 25%, transparent 45%,
+                transparent 55%, rgba(255,255,255,0.7) 70%,
+                rgba(160,170,182,0.4) 85%, transparent 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            animation: card-border-spin 4s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes card-border-spin { to { --angle: 360deg; } }
+        .star-card .card-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+            background: linear-gradient(180deg, #ffffff 0%, #dfe4ea 40%, #c0c0c0 65%, #8a929c 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .star-card .card-text {
+            margin: 0;
+            font-size: 0.85rem;
+            font-weight: 300;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* ===== Premium cinematic About-Me card ===== */
+        .star-card.show {
+            animation: card-in 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        @keyframes card-in {
+            from { opacity: 0; transform: scale(0.88) translateY(26px); filter: blur(8px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+        /* Editorial accent word in champagne script */
+        .card-heading .heading-accent {
+            font-family: 'Great Vibes', cursive;
+            font-weight: 400;
+            font-size: 1.18em;
+            -webkit-text-fill-color: #e8cf9a;
+            background: none;
+            letter-spacing: 0.02em;
+        }
+        .card-glare {
+            position: absolute;
+            inset: 0;
+            border-radius: 22px;
+            background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%),
+                        rgba(255, 255, 255, 0.09), transparent 45%);
+            pointer-events: none;
+            z-index: 1;
+        }
+        .about-card .card-body {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            gap: clamp(1.2rem, 2.2vw, 2rem);
+            align-items: stretch;
+            height: 100%;
+        }
+        .card-left {
+            flex: 1.25;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .card-index {
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+            color: rgba(226, 232, 240, 0.55);
+            margin-bottom: 1rem;
+        }
+        .card-index .idx-num {
+            color: #e8cf9a;                     /* subtle champagne accent */
+            font-weight: 700;
+        }
+        .card-heading {
+            margin: 0 0 0.85rem;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 200;
+            font-size: clamp(1.35rem, 2.3vw, 1.9rem);
+            line-height: 1.15;
+            letter-spacing: 0.01em;
+            background: linear-gradient(180deg, #ffffff 0%, #e6ebf1 55%, #b9c1cb 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card-desc {
+            margin: 0 0 0.7rem;
+            font-size: clamp(0.76rem, 0.9vw, 0.85rem);
+            font-weight: 300;
+            line-height: 1.65;
+            color: rgba(226, 232, 240, 0.62);
+        }
+        .card-divider {
+            height: 1px;
+            margin: 0.9rem 0 0.8rem;
+            background: linear-gradient(90deg, rgba(192, 192, 192, 0.45), transparent 80%);
+        }
+        .card-tags {
+            font-size: 0.62rem;
+            font-weight: 500;
+            letter-spacing: 0.22em;
+            color: rgba(226, 232, 240, 0.5);
+        }
+        .card-footer {
+            margin-top: auto;
+            padding-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(226, 232, 240, 0.55);
+        }
+        .card-footer .foot-right { color: #e8cf9a; }   /* champagne accent */
+        .card-right {
+            flex: 1;
+            position: relative;
+            min-height: 260px;
+            border-radius: 14px;
+        }
+        .card-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+            border-radius: 16px;
+            display: block;
+            filter: saturate(0.92) contrast(1.06) brightness(0.97);   /* cinematic grade, features unchanged */
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35);          /* soft inner vignette */
+            -webkit-mask-image: linear-gradient(to bottom, #000 78%, rgba(0,0,0,0.5) 100%);
+            mask-image: linear-gradient(to bottom, #000 78%, rgba(0,0,0,0.5) 100%);
+        }
+        /* subtle champagne rim light on the photo */
+        .card-right::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            background: linear-gradient(215deg, rgba(255, 224, 160, 0.30) 0%, transparent 32%),
+                        linear-gradient(35deg, rgba(255, 224, 160, 0.14) 0%, transparent 28%);
+            pointer-events: none;
+        }
+        @media (max-width: 900px) {
+            .about-card, .interests-card, .games-card, .creative-card, .philosophy-card { width: calc(94vw - 2cm); min-height: 0; }
+            .about-card .card-body { flex-direction: column; gap: 1.4rem; }
+            .card-right { min-height: 260px; order: -1; }
+            .card-photo { -webkit-mask-image: none; mask-image: none; }
+            .mc-title { letter-spacing: 0.2em; text-indent: 0.2em; }
+        }
+        @media (max-width: 640px) {
+            .interests-grid { grid-template-columns: 1fr; }
+            .interest:nth-child(odd) { border-right: 0; padding-right: 0; }
+            .interest:nth-child(even) { padding-left: 0; }
+            .interest:nth-child(n+3) { border-bottom: 1px solid rgba(226, 232, 240, 0.09); }
+            .interest:last-child { border-bottom: 0; }
+            .interests-topline { flex-direction: column; gap: 0.3rem; }
+        }
+        /* Close button: cinematic minimal cross with a small silver glow ring
+           (size taken from the pasted code: clamp(40px, 5vw, 48px)) */
+        .star-card .card-close {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: clamp(34px, 4vw, 40px);
+            height: clamp(34px, 4vw, 40px);
+            display: grid;
+            place-items: center;
+            background: transparent;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 200;
+            font-size: clamp(14px, 1.8vw, 18px);
+            line-height: 1;
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .star-card .card-close::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: clamp(13px, 2vw, 16px);
+            height: clamp(13px, 2vw, 16px);
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1px solid rgba(192, 192, 192, 0.25);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .star-card .card-close:hover { color: #ffffff; }
+        .star-card .card-close:hover::before {
+            border-color: #e8ecf0;
+            box-shadow: 0 0 10px rgba(192, 192, 192, 0.3);
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+        /* Mobile: card takes most of the screen, pinned near the top-left
+           (overrides the JS-computed inline position via !important) */
+        @media (max-width: 640px) {
+            .about-card, .interests-card {
+                width: calc(90vw - 2cm);
+                height: auto;
+                min-height: 52vh;
+                top: 20px !important;
+                left: 20px !important;
+                padding: clamp(1.5rem, 4vw, 2rem);
+            }
+            .games-card, .creative-card, .philosophy-card {
+                width: calc(90vw - 2cm);
+                min-height: 0;               /* compact cards: no forced tall height */
+                top: 20px !important;
+                left: 20px !important;
+                padding: clamp(1.2rem, 4vw, 1.6rem);
+            }
+            .creative-duo { grid-template-columns: 1fr; }
+            .stack-card {
+                width: calc(90vw - 2cm);
+                top: 20px !important;
+                left: 20px !important;
+            }
+            .mini-card {
+                width: calc(90vw - 2cm);
+                min-height: 0;
+                top: 20px !important;
+                left: 20px !important;
+            }
+            .star-card .card-text {
+                text-align: left;
+            }
+        }
+        /* Stars fade out with the exact same 1.6s timing as the Break button */
+        .star.fade-out {
+            animation: none;                 /* stop twinkle so the fade can run */
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.6s ease;   /* identical to .break-btn.fade-out */
+        }
+        @keyframes star-twinkle {
+            0%   { opacity: 0.55; transform: scale(0.85); }
+            100% { opacity: 1;    transform: scale(1.15); }
+        }
+        /* Assembled puzzle pieces replacing the background — 3D stage */
+        .puzzle {
+            position: fixed;
+            opacity: 0;
+            transition: opacity 0.4s ease;   /* quick pop-in, fall starts immediately after */
+            pointer-events: none;
+            z-index: 1;
+            perspective: 1100px;              /* 3D depth for the falling pieces */
+            perspective-origin: 50% 35%;
+        }
+        .puzzle.show { opacity: 1; }
+        .puzzle img {
+            position: absolute;
+            display: block;
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+    </style>
 </head>
 <body>
+    <iframe class="bg-home" id="bg-home" title="Home page background"></iframe>
+    <span class="star" aria-hidden="true"></span>
+    <!-- 5 more stars scattered across the other quarters (inline positions) -->
+    <span class="star" style="left:12%; top:62%; width:4px; height:4px; animation-delay:0.7s; animation-duration:2.6s;" aria-hidden="true"></span>
+    <span class="star" style="left:71%; top:16%; width:5px; height:5px; animation-delay:1.4s; animation-duration:3.8s;" aria-hidden="true"></span>
+    <span class="star" style="left:86%; top:72%; width:4px; height:4px; animation-delay:2.1s; animation-duration:2.9s;" aria-hidden="true"></span>
+    <span class="star" style="left:41%; top:40%; width:4px; height:4px; animation-delay:0.3s; animation-duration:3.1s;" aria-hidden="true"></span>
+    <span class="star" style="left:30%; top:80%; width:5px; height:5px; animation-delay:1.9s; animation-duration:2.3s;" aria-hidden="true"></span>
+    <button class="break-btn" type="button" id="break-btn">Break</button>
+    <div class="star-card about-card" id="about-card">
+        <button class="card-close" type="button" aria-label="Close">✕</button>
+        <div class="card-glare" aria-hidden="true"></div>
+        <div class="card-body">
+            <div class="card-left">
+                <div class="card-index"><span class="idx-num">01</span> / THE PERSON BEHIND THE CODE</div>
+                <h2 class="card-heading">Between Logic &amp; <span class="heading-accent">Imagination.</span></h2>
+                <p class="card-desc">I'm a computer science student with a passion for engineering, technology and creative problem-solving. I enjoy exploring new ideas, experimenting with emerging technologies and turning complex concepts into practical solutions.</p>
+                <p class="card-desc">From developing intelligent systems to crafting digital experiences, I believe every project is an opportunity to learn something new, challenge conventional thinking and create something meaningful.</p>
+                <div class="card-divider"></div>
+                <div class="card-tags">ENGINEERING · AI · DEVELOPMENT · DESIGN</div>
+                <div class="card-footer">
+                    <span class="foot-left">BASED IN INDIA</span>
+                    <span class="foot-right">ALWAYS EVOLVING ↗</span>
+                </div>
+            </div>
+            <div class="card-right">
+                <img class="card-photo" src="assets/Me1.png" alt="Portrait of Bharath">
+            </div>
+        </div>
+    </div>
+    <!-- Technical-interests card (second star) -->
+    <div class="star-card interests-card" id="interests-card">
+        <button class="card-close" type="button" aria-label="Close">✕</button>
+        <div class="card-glare" aria-hidden="true"></div>
+        <div class="interests-body">
+            <div class="interests-topline">
+                <span class="card-index"><span class="idx-num">01</span> / AREAS OF INTEREST</span>
+                <span class="topline-right">EXPLORING THE POSSIBLE</span>
+            </div>
+            <h2 class="card-heading">Where Ideas Become Systems.</h2>
+            <p class="card-desc">I explore the intersection of engineering, intelligent technology and creative development. My interests lie in understanding complex systems and transforming ideas into practical digital solutions.</p>
+            <div class="interests-grid">
+                <div class="interest">
+                    <svg class="interest-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 3 12l5 6M16 6l5 6-5 6"/></svg>
+                    <div class="interest-title">SOFTWARE ENGINEERING</div>
+                    <div class="interest-desc">Building applications and scalable systems.</div>
+                </div>
+                <div class="interest">
+                    <svg class="interest-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="5" r="1.7"/><circle cx="19" cy="5" r="1.7"/><circle cx="5" cy="19" r="1.7"/><circle cx="19" cy="19" r="1.7"/><path d="M10.2 10.2 6.3 6.3M13.8 10.2l3.9-3.9M10.2 13.8l-3.9 3.9M13.8 13.8l3.9 3.9"/></svg>
+                    <div class="interest-title">ARTIFICIAL INTELLIGENCE</div>
+                    <div class="interest-desc">Exploring intelligent systems and machine learning.</div>
+                </div>
+                <div class="interest">
+                    <svg class="interest-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.8 14.8 20 20"/></svg>
+                    <div class="interest-title">DIGITAL FORENSICS</div>
+                    <div class="interest-desc">Investigating digital evidence and security.</div>
+                </div>
+                <div class="interest">
+                    <svg class="interest-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l6 9-6 9-6-9z"/><circle cx="12" cy="12" r="1.5"/></svg>
+                    <div class="interest-title">CREATIVE DEVELOPMENT</div>
+                    <div class="interest-desc">Combining technology with interactive design.</div>
+                </div>
+            </div>
+            <div class="card-divider"></div>
+            <div class="interests-bottom">LOGIC · ENGINEERING · INTELLIGENCE · CREATIVITY</div>
+        </div>
+    </div>
+    <!-- Technology stack card (third star) -->
+    <div class="star-card stack-card" id="stack-card">
+        <button class="card-close" type="button" aria-label="Close">✕</button>
+        <div class="card-glare" aria-hidden="true"></div>
+        <div class="stack-body">
+            <h2 class="stack-heading">Tools of the Trade.</h2>
+            <p class="stack-sub">Technologies I use to turn ideas into reality.</p>
+            <div class="stack-row">
+                <div class="stack-label">LANGUAGES</div>
+                <div class="stack-chips">
+                    <span class="chip">Java</span><span class="chip">Python</span><span class="chip">C++</span><span class="chip">JavaScript</span>
+                </div>
+            </div>
+            <div class="stack-row">
+                <div class="stack-label">DEVELOPMENT</div>
+                <div class="stack-chips">
+                    <span class="chip">React</span><span class="chip">Django</span><span class="chip">Git</span><span class="chip">Docker</span><span class="chip">VS Code</span>
+                </div>
+            </div>
+            <div class="stack-row">
+                <div class="stack-label">DATABASES</div>
+                <div class="stack-chips">
+                    <span class="chip">PostgreSQL</span><span class="chip">MySQL</span>
+                </div>
+            </div>
+            <div class="card-divider"></div>
+            <div class="stack-footer">ALWAYS LEARNING · ALWAYS BUILDING</div>
+        </div>
+    </div>
+    <!-- Gaming & personal interests card (fourth star) -->
+    <div class="star-card games-card" id="games-card">
+        <button class="card-close" type="button" aria-label="Close">✕</button>
+        <div class="card-glare" aria-hidden="true"></div>
+        <div class="games-body">
+            <div class="card-index reveal"><span class="idx-num">04</span> / BEYOND THE CODE</div>
+            <h2 class="games-heading reveal">Beyond the Code.</h2>
+            <h3 class="games-subheading reveal">Into Other Worlds.</h3>
+            <p class="card-desc reveal">When I'm away from code, you'll probably find me exploring virtual worlds, building civilizations, racing through open roads or simply enjoying a good game. Gaming is where I unwind, explore and experience a different kind of creativity.</p>
+
+            <div class="mc-feature reveal">
+                <div class="mc-title">MINECRAFT</div>
+                <div class="mc-ornament" aria-hidden="true"></div>
+                <div class="mc-fav">MY ALL-TIME FAVORITE</div>
+                <p class="card-desc mc-desc">More than just a game, Minecraft is a world of endless possibilities. From building creations to exploring vast landscapes, it's the freedom to imagine, experiment and create without limits that keeps me coming back.</p>
+            </div>
+
+            <div class="games-sub reveal">
+                <div class="games-sub-title">MOBILE GAMING</div>
+                <div class="game-line"><span class="game-idx">01</span><span class="game-name">Free Fire</span></div>
+                <div class="game-line"><span class="game-idx">02</span><span class="game-name">Clash of Clans</span></div>
+            </div>
+
+            <div class="games-sub reveal">
+                <div class="games-sub-title">PC GAMING</div>
+                <div class="game-line"><span class="game-idx">01</span><span class="game-name">Forza Horizon 5</span></div>
+                <div class="game-line"><span class="game-idx">02</span><span class="game-name">Euro Truck Simulator 2</span></div>
+                <div class="game-line"><span class="game-idx">03</span><span class="game-name">Asphalt Legends Unite</span></div>
+                <div class="game-line"><span class="game-idx">04</span><span class="game-name">Minecraft</span></div>
+            </div>
+
+            <div class="card-divider reveal"></div>
+            <div class="stack-footer reveal">EXPLORE · BUILD · RACE · REPEAT</div>
+        </div>
+    </div>
+    <!-- Creative interests card (fifth star) -->
+    <div class="star-card creative-card" id="creative-card">
+        <button class="card-close" type="button" aria-label="Close">✕</button>
+        <div class="card-glare" aria-hidden="true"></div>
+        <div class="creative-body">
+            <div class="card-index reveal"><span class="idx-num">05</span> / CREATIVE SIDE</div>
+            <h2 class="creative-heading reveal">A Mind That Creates &amp; Explores.</h2>
+            <p class="card-desc reveal">Creativity has always been a part of how I express myself. Whether it's sketching characters on paper, getting lost in music or exploring stories through films and animation, I enjoy experiencing different forms of art and imagination.</p>
+
+            <div class="creative-feature reveal">
+                <svg class="sketch-scribble" viewBox="0 0 74 46" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 40 C 14 20, 24 12, 40 10"/>
+                    <path d="M30 38 C 44 30, 58 22, 70 8"/>
+                    <path d="M8 30 C 20 26, 34 24, 48 26"/>
+                </svg>
+                <svg class="creative-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <div class="creative-sec-title"><span class="sec-num">01</span>THE ART OF DRAWING</div>
+                <svg class="sketch-underline" viewBox="0 0 118 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 5 C 30 1.5, 62 6.5, 116 3"/></svg>
+                <p class="card-desc">I enjoy bringing characters to life through sketches, especially superheroes. There's something satisfying about turning a blank page into a character with personality.</p>
+                <div class="creative-keys">SKETCHING · SUPERHEROES · CREATIVITY</div>
+            </div>
+
+            <div class="creative-duo">
+                <div class="creative-mini reveal">
+                    <svg class="creative-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M3 14a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M21 14a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2z"/></svg>
+                    <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+                    <div class="creative-sec-title"><span class="sec-num">02</span>LOST IN MUSIC</div>
+                    <p class="card-desc">Music is part of my everyday life. Whether I'm working, travelling or simply relaxing, there's always a soundtrack playing somewhere.</p>
+                    <div class="creative-keys">MUSIC · MOOD · RHYTHM</div>
+                </div>
+                <div class="creative-mini reveal">
+                    <svg class="creative-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9l1.5-5h15L21 9"/><path d="M7.5 4.5 9 9M12 4.5 13.5 9M16.5 4.5 18 9"/></svg>
+                    <div class="filmstrip" aria-hidden="true"></div>
+                    <div class="creative-sec-title"><span class="sec-num">03</span>STORIES ON SCREEN</div>
+                    <p class="card-desc">From Marvel and Hollywood to Bollywood and especially Tollywood, I enjoy films across different industries. I also explore anime from time to time. Great storytelling is what keeps me watching.</p>
+                    <div class="creative-keys">MARVEL · HOLLYWOOD · BOLLYWOOD · TOLLYWOOD · ANIME</div>
+                </div>
+            </div>
+
+            <div class="card-divider reveal"></div>
+            <div class="stack-footer reveal">DRAW · LISTEN · WATCH · REPEAT</div>
+        </div>
+    </div>
+    <!-- Philosophy & future aspirations card (sixth star) -->
+    <div class="star-card philosophy-card" id="philosophy-card">
+        <button class="card-close" type="button" aria-label="Close">✕</button>
+        <div class="card-glare" aria-hidden="true"></div>
+        <div class="philosophy-body">
+            <div class="card-index reveal"><span class="idx-num">06</span> / THE JOURNEY AHEAD</div>
+            <h2 class="ph-heading reveal">Always Evolving.</h2>
+            <div class="ph-sub reveal">Never settling. Always becoming.</div>
+            <p class="card-desc reveal">I believe growth comes from curiosity, consistency and the willingness to explore beyond what I already know. There's still so much to learn, countless ideas to experiment with and new challenges waiting to be explored. I'm not focused on having everything figured out; I'm focused on becoming better with every step.</p>
+
+            <div class="ph-list">
+                <div class="ph-item reveal">
+                    <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+                    <div>
+                        <div class="ph-title"><span class="sec-num">01</span>NEVER STOP LEARNING</div>
+                        <p class="card-desc">Exploring new technologies, ideas and perspectives.</p>
+                    </div>
+                </div>
+                <div class="ph-item reveal">
+                    <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+                    <div>
+                        <div class="ph-title"><span class="sec-num">02</span>KEEP CREATING</div>
+                        <p class="card-desc">Turning imagination and curiosity into meaningful work.</p>
+                    </div>
+                </div>
+                <div class="ph-item reveal">
+                    <svg class="ph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
+                    <div>
+                        <div class="ph-title"><span class="sec-num">03</span>PUSH BEYOND LIMITS</div>
+                        <p class="card-desc">Taking on challenges and continuously improving.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-divider reveal"></div>
+            <div class="stack-footer reveal">THE JOURNEY NEVER ENDS.</div>
+        </div>
+    </div>
+    <!-- Normal small card for the remaining stars -->
+    <div class="star-card mini-card" id="mini-card">
+        <button class="card-close" type="button" aria-label="Close">✕</button>
+        <div class="card-title">Star</div>
+        <p class="card-text">A single point of light, caught in the dark.</p>
+    </div>
+    <div class="puzzle" id="puzzle"></div>
+    <script>
+        (function () {
+            const btn = document.getElementById('break-btn');
+            const puzzle = document.getElementById('puzzle');
+            let shown = false;
+
+            // Home iframe loads lazily on first Break click (less traffic), and the
+            // black-hole background is only removed once the iframe has ACTUALLY
+            // finished loading — otherwise the page flashes black between swaps.
+            const bg = document.getElementById('bg-home');
+            let homeReady = false;
+            function maybeSwapBg() {
+                if (homeReady) document.body.style.backgroundImage = 'none';
+            }
+            // Only mark ready when a REAL page loaded — the initial about:blank
+            // document also fires 'load' with readyState 'complete', which used to
+            // strip the background before index.html was painted (black flash)
+            bg.addEventListener('load', () => {
+                try {
+                    const d = bg.contentDocument;
+                    if (d && d.location.href !== 'about:blank') {
+                        homeReady = true;
+                        maybeSwapBg();
+                    }
+                } catch (e) { /* ignore */ }
+            });
+            try {
+                const d = bg.contentDocument;
+                if (bg.getAttribute('src') && d && d.readyState === 'complete' &&
+                    d.location.href !== 'about:blank') {
+                    homeReady = true;
+                }
+            } catch (e) { /* not loaded yet */ }
+
+            // Assemble the 48 pieces exactly where the background image was (cover-fit)
+            function revealHome() {
+                bg.classList.add('show');
+                maybeSwapBg();
+            }
+
+            function showPuzzle() {
+                if (shown) return;
+                shown = true;
+                fetch('assets/blackhole_parts/manifest.json')
+                    .then((r) => r.json())
+                    .catch(() => null)   // never leave the page blank if the manifest fails
+                    .then((data) => {
+                        if (!data) {            // fallback: skip pieces, just reveal home
+                            revealHome();
+                            document.getElementById('bg-home').classList.add('live');
+                            return;
+                        }
+                        const srcW = data.source.w, srcH = data.source.h;
+                        const scale = Math.max(window.innerWidth / srcW, window.innerHeight / srcH);
+                        const W = srcW * scale, H = srcH * scale;
+                        puzzle.style.width = W + 'px';
+                        puzzle.style.height = H + 'px';
+                        puzzle.style.left = (window.innerWidth - W) / 2 + 'px';
+                        puzzle.style.top = (window.innerHeight - H) / 2 + 'px';
+                        data.parts.forEach((pt) => {
+                            const img = document.createElement('img');
+                            img.src = 'assets/blackhole_parts/' + pt.file;
+                            img.alt = '';
+                            img.dataset.row = pt.row;
+                            img.style.left = pt.x * scale + 'px';
+                            img.style.top = pt.y * scale + 'px';
+                            img.style.width = pt.w * scale + 'px';
+                            img.style.height = pt.h * scale + 'px';
+                            puzzle.appendChild(img);
+                        });
+                        // 1) pieces form immediately (quick pop-in, no long wait)
+                        requestAnimationFrame(() => puzzle.classList.add('show'));
+                        // 2) home page goes behind as soon as pieces are formed, fall starts right away
+                        setTimeout(() => {
+                            revealHome();                                   // swap out the flat image
+                            // 3) pieces fall immediately
+                            setTimeout(makePiecesFall, 250);
+                            // watchdog: never leave a blank page — force home visible+live,
+                            // but only drop the black-hole bg once the iframe has loaded
+                            setTimeout(() => {
+                                bg.classList.add('show');
+                                bg.classList.add('live');
+                                maybeSwapBg();
+                            }, 6000);
+                        }, 500);   // pieces formed — proceed right away
+                    });
+            }
+
+            // Cinematic 3D free-fall: each piece starts at its own depth (translateZ),
+            // tumbles on all 3 axes while accelerating downward (gravity ease-in),
+            // drifts sideways so pieces never land on each other, then fades out.
+            let falling = false;
+            function makePiecesFall() {
+                if (falling) return;          // run once even if triggered repeatedly
+                falling = true;
+                const vh = window.innerHeight;
+                const anims = [];
+                puzzle.querySelectorAll('img').forEach((img) => {
+                    const top = parseFloat(img.style.top) || 0;
+                    const row = parseInt(img.dataset.row || '1', 10);
+                    const fall = vh - top + 150 + Math.random() * 300;   // past the bottom edge
+                    const z0 = -(200 + Math.random() * 600);             // starts deeper in 3D space
+                    const z1 = -100 + Math.random() * 500;               // drifts in depth while falling
+                    const dx = Math.random() * 240 - 120;                // horizontal scatter
+                    const rx = Math.random() * 60 - 30;
+                    const ry = Math.random() * 60 - 30;
+                    const rz = Math.random() * 360 - 180;
+                    const dur = 650 + fall / 2.4 + Math.random() * 250;  // ms — faster fall
+                    const delay = (row - 1) * 32 + Math.random() * 150;  // top rows release first, quicker cascade
+                    anims.push(img.animate([
+                        { offset: 0, opacity: 1,
+                          transform: `translate3d(0px, 0px, ${z0}px) rotateX(0deg) rotateY(0deg) rotateZ(0deg)` },
+                        { offset: 0.45, opacity: 1,
+                          transform: `translate3d(${dx * 0.3}px, ${fall * 0.35}px, ${(z0 + z1) / 2}px) rotateX(${rx * 0.4}deg) rotateY(${ry * 0.4}deg) rotateZ(${rz * 0.4}deg)` },
+                        { offset: 0.85, opacity: 0.9,
+                          transform: `translate3d(${dx}px, ${fall}px, ${z1}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)` },
+                        { offset: 1, opacity: 0,
+                          transform: `translate3d(${dx * 1.05}px, ${fall + 90}px, ${z1 - 150}px) rotateX(${rx * 1.2}deg) rotateY(${ry * 1.2}deg) rotateZ(${rz}deg)` }
+                    ], {
+                        duration: dur,
+                        delay: delay,
+                        easing: 'cubic-bezier(0.5, 0, 0.8, 0.4)',  // accelerating, gravity-like
+                        fill: 'forwards'
+                    }));
+                });
+                // Once every piece has finished falling, hand control to the home page
+                Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(() => {
+                    document.getElementById('bg-home').classList.add('live');
+                });
+            }
+
+            // If the user navigates Back to this page (bfcache), reload fresh so
+            // stale flags/DOM never cause a blank or dead button on re-click
+            window.addEventListener('pageshow', (e) => {
+                if (e.persisted) location.reload();
+            });
+
+            let started = false;
+            btn.addEventListener('click', () => {
+                if (started) return;        // ignore rapid repeat clicks (mouse or Enter key)
+                started = true;
+                btn.disabled = true;        // belt-and-braces: no further click events at all
+                // Button and stars DISAPPEAR instantly (no fade)
+                document.querySelectorAll('.star').forEach((s) => s.remove());
+                btn.remove();
+                // URL becomes the home page (no hash) while the pieces fall (no reload).
+                // The sync loop below adds #work/#contact/etc. only when the user
+                // actually navigates inside the embedded home page.
+                try { history.pushState(null, '', 'index.html'); } catch (e) { /* ignore */ }
+                // Load the heavy home page only now (lazy) — less traffic on repeat runs.
+                // Reset homeReady so the background is only dropped after THIS load.
+                homeReady = false;
+                if (!bg.getAttribute('src')) bg.src = 'index.html';
+                // Keep the top-level URL in sync with whatever the embedded home
+                // page navigates to (e.g. clicking Work -> index.html#work)
+                setInterval(() => {
+                    try {
+                        const loc = bg.contentWindow.location;
+                        // never sync to about:blank / empty / error pages — that is
+                        // what blanked the URL on repeated runs
+                        if (loc.protocol === 'about:') return;
+                        const path = loc.pathname.replace(/^.*\//, '');
+                        if (!path || !/\.html?$/i.test(path)) return;
+                        const target = path + loc.search + loc.hash;
+                        const current = location.pathname.replace(/^.*\//, '') + location.search + location.hash;
+                        if (target !== current) history.replaceState(null, '', target);
+                    } catch (e) { /* ignore cross-origin hiccups */ }
+                }, 300);
+                // Pieces form and fall immediately — no waiting
+                showPuzzle();
+            });
+
+            // Clicking a star opens a glass card in the SAME quarter as the star;
+            // while a card is open, the Break button disappears.
+            // The FIRST star (top-left quarter) opens the big cinematic About card;
+            // every other star opens the normal mini card.
+            const aboutCard = document.getElementById('about-card');
+            const interestsCard = document.getElementById('interests-card');
+            const stackCard = document.getElementById('stack-card');
+            const gamesCard = document.getElementById('games-card');
+            const creativeCard = document.getElementById('creative-card');
+            const philosophyCard = document.getElementById('philosophy-card');
+            const miniCard = document.getElementById('mini-card');
+            function hideBreak() {
+                btn.style.transition = 'opacity 0.4s ease';
+                btn.style.opacity = '0';
+                btn.style.pointerEvents = 'none';
+                setTimeout(() => { btn.style.visibility = 'hidden'; }, 420);
+            }
+            function showBreak() {
+                btn.style.visibility = 'visible';
+                requestAnimationFrame(() => {
+                    btn.style.opacity = '1';
+                    btn.style.pointerEvents = 'auto';
+                });
+            }
+            function openCard(cardEl, sx, sy, cw, ch) {
+                const leftHalf = sx < window.innerWidth / 2;
+                const topHalf = sy < window.innerHeight / 2;
+                // card stays in the same quarter as the star, offset beside it
+                const x = leftHalf
+                    ? Math.min(sx + 28, window.innerWidth - cw - 16)
+                    : Math.max(sx - cw - 28, 16);
+                const y = topHalf
+                    ? Math.min(sy + 28, window.innerHeight - ch - 16)
+                    : Math.max(sy - ch - 28, 16);
+                cardEl.style.left = x + 'px';
+                cardEl.style.top = y + 'px';
+                cardEl.classList.add('show');
+                hideBreak();
+            }
+            document.querySelectorAll('.star').forEach((s, i) => {
+                s.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const r = s.getBoundingClientRect();
+                    const sx = r.left + r.width / 2;
+                    const sy = r.top + r.height / 2;
+                    if (i === 0) {
+                        openCard(aboutCard, sx, sy, 760, 460);       // star 1 → About Me card
+                    } else if (i === 1) {
+                        openCard(interestsCard, sx, sy, 760, 540);   // star 2 → technical interests card
+                    } else if (i === 2) {
+                        openCard(stackCard, sx, sy, 520, 440);       // star 3 → tech stack card
+                    } else if (i === 3) {
+                        openCard(gamesCard, sx, sy, 640, 580);       // star 4 → gaming & interests card
+                    } else if (i === 4) {
+                        openCard(creativeCard, sx, sy, 640, 620);    // star 5 → creative interests card
+                    } else if (i === 5) {
+                        openCard(philosophyCard, sx, sy, 640, 600);  // star 6 → philosophy card
+                    } else {
+                        openCard(miniCard, sx, sy, 440, 300);        // fallback → mini card
+                    }
+                });
+            });
+            [aboutCard, interestsCard, stackCard, gamesCard, creativeCard, philosophyCard, miniCard].forEach((cardEl) => {
+                cardEl.querySelector('.card-close').addEventListener('click', () => {
+                    cardEl.classList.remove('show');
+                    showBreak();
+                });
+            });
+
+            // Gentle glass reflection following the mouse on every card;
+            // the games card also gets a very subtle background parallax
+            [aboutCard, interestsCard, stackCard, gamesCard, creativeCard, philosophyCard, miniCard].forEach((cardEl) => {
+                cardEl.addEventListener('mousemove', (e) => {
+                    const r = cardEl.getBoundingClientRect();
+                    const mx = ((e.clientX - r.left) / r.width) * 100;
+                    const my = ((e.clientY - r.top) / r.height) * 100;
+                    cardEl.style.setProperty('--mx', mx.toFixed(1) + '%');
+                    cardEl.style.setProperty('--my', my.toFixed(1) + '%');
+                    if (cardEl === gamesCard) {
+                        cardEl.style.setProperty('--bx', (((50 - mx) / 50) * 10).toFixed(1) + 'px');
+                        cardEl.style.setProperty('--by', (((50 - my) / 50) * 6).toFixed(1) + 'px');
+                    }
+                });
+                cardEl.addEventListener('mouseleave', () => {
+                    cardEl.style.setProperty('--mx', '50%');
+                    cardEl.style.setProperty('--my', '50%');
+                    if (cardEl === gamesCard) {
+                        cardEl.style.setProperty('--bx', '0px');
+                        cardEl.style.setProperty('--by', '0px');
+                    }
+                });
+            });
+        })();
+    </script>
 </body>
 </html>

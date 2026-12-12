@@ -17,35 +17,18 @@ html {
     scroll-behavior: smooth;
 }
 
-/* Spatial Emerald Custom Scrollbar */
+/* Scrollbar hidden — the right-side scroll line is removed, scrolling still works */
 ::-webkit-scrollbar {
-    width: 11px;
-    height: 11px;
+    width: 0;
+    height: 0;
+    display: none;
 }
 
-::-webkit-scrollbar-track {
-    background: #010d05;
-    border-left: 1px solid rgba(0, 255, 102, 0.14);
-}
-
-::-webkit-scrollbar-thumb {
-    background: linear-gradient(
-        180deg,
-        rgba(179, 255, 209, 0.8) 0%,
-        rgba(0, 255, 102, 0.75) 50%,
-        rgba(0, 153, 61, 0.85) 100%
-    );
-    border-radius: 999px;
-    border: 2px solid #010d05;
-}
-
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-thumb,
 ::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(
-        180deg,
-        #ccffe0 0%,
-        #00ff66 50%,
-        #00cc52 100%
-    );
+    display: none;
+    background: none;
 }
 
 ::-webkit-scrollbar-button {
@@ -56,9 +39,12 @@ html {
 
 @supports not selector(::-webkit-scrollbar) {
     html {
-        scrollbar-width: thin;
-        scrollbar-color: #00cc52 #010d05;
+        scrollbar-width: none;
     }
+}
+
+html {
+    -ms-overflow-style: none;   /* legacy Edge/IE */
 }
 
 body {
