@@ -19,3 +19,5 @@ desktop.ini
 # Environment files
 .env
 .env.*
+
+dist/
