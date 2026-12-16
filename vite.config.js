@@ -1,18 +1,18 @@
-﻿import { defineConfig } from 'vite'
-import { resolve } from 'path'
+﻿import { defineConfig } from 'vite';
+import fs from 'fs';
+import path from 'path';
+
+// Collect all HTML files in the project root as Vite entry points
+const htmlEntries = fs.readdirSync('.')
+  .filter(f => f.endsWith('.html'))
+  .map(f => path.resolve(f));
 
 export default defineConfig({
+  root: '.',
   build: {
+    outDir: 'dist',
     rollupOptions: {
-      input: {
-        main: resolve(__dirname, 'index.html'),
-        about: resolve(__dirname, 'about.html'),
-        contact: resolve(__dirname, 'contact.html'),
-        garuda: resolve(__dirname, 'garuda.html'),
-        phenopredict: resolve(__dirname, 'phenopredict.html'),
-        quizforge: resolve(__dirname, 'quizforge.html'),
-        sherlock: resolve(__dirname, 'sherlock.html')
-      }
-    }
-  }
-})
+      input: htmlEntries,
+    },
+  },
+});
