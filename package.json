@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@shadergradient/react": "^2.4.20",
+    "falling-snow": "^1.0.0",
+    "sakura-rain": "^0.1.0",
+    "winter": "^1.0.3"
+  }
+}

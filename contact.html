@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact — OpenBuilds</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "./assets/lib/three/three.module.js"
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #000;
+            color: rgba(255, 255, 255, 0.85);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        #water-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.05) 30%, rgba(0, 0, 0, 0.05) 70%, rgba(0, 0, 0, 0.45) 100%);
+            pointer-events: none;
+        }
+        /* Premium glass pill-shaped back button */
+        .back-pill {
+            position: fixed;
+            top: 22px;
+            left: 26px;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 16px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: rgba(180, 220, 245, 0.7);
+            background: rgba(10, 30, 60, 0.5);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(180, 220, 245, 0.2);
+            border-radius: 20px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .back-pill:hover {
+            border-color: rgba(180, 220, 245, 0.5);
+            color: #fff;
+        }
+        .back-link {
+            position: fixed;
+            top: 22px;
+            left: 26px;
+            z-index: 2;
+            opacity: 0;
+        }
+        .contact-section {
+            position: fixed;
+            left: 9%;
+            top: calc(35% - 3cm);
+            max-width: 440px;
+            z-index: 1;
+            font-family: 'Outfit', sans-serif;
+        }
+        .label {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 205, 0.6);
+            margin-bottom: 8px;
+        }
+        .heading {
+            font-size: 64px;
+            font-weight: 400;
+            color: #fdfdfd;
+            line-height: 1.1;
+            margin: 0 0 12px 0;
+        }
+        .desc {
+            font-size: 15px;
+            line-height: 1.5;
+            color: rgba(220, 230, 240, 0.8);
+            margin: 0 0 20px 0;
+            height: 3.2em;
+            overflow: hidden;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: rgba(180, 200, 230, 0.9);
+            background: rgba(10, 30, 50, 0.5);
+            border: 1px solid rgba(180, 200, 230, 0.3);
+            padding: 6px 12px;
+            margin-top: 4px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .btn span {
+            margin-left: 6px;
+            font-size: 0.85em;
+        }
+        .btn:hover {
+            color: #fff;
+            background: rgba(20, 60, 100, 0.7);
+            border-color: rgba(200, 230, 255, 0.5);
+            transform: translateY(-2px) translateX(2px);
+        }
+        /* Right side: GitHub position (unchanged) */
+        .github-wrap {
+            position: fixed;
+            right: calc(8% + 6cm);
+            top: calc(50% - 7cm);
+            transform: translateY(-50%);
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        /* Right side: LinkedIn position (moved up) */
+        .linkedin-wrap {
+            position: fixed;
+            right: calc(8% + 6cm);
+            top: calc(50% - 5cm);
+            transform: translateY(-50%);
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        #github-canvas, #linkedin-canvas {
+            width: 72px;
+            height: 72px;
+            display: block;
+            margin-right: -8px;
+        }
+        .glass-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            text-decoration: none;
+            white-space: nowrap;
+            color: rgba(225, 238, 255, 0.92);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 16px;
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: all 0.3s ease;
+        }
+        .glass-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        /* Top-center glassmorphism hint capsule */
+        .touch-hint {
+            position: fixed;
+            left: 50%;
+            top: 28px;
+            transform: translateX(-50%);
+            z-index: 3;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: rgba(225, 238, 255, 0.92);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 20px;
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            pointer-events: none;
+        }
+        /* Bottom glassy footer covering last 30% of page */
+        .glass-footer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 40vh;
+            z-index: 1;
+            background: rgba(10, 20, 40, 0.55);
+            backdrop-filter: blur(10px) saturate(120%);
+            -webkit-backdrop-filter: blur(10px) saturate(120%);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* Left side text */
+        .left-note {
+            position: fixed;
+            left: 6%;
+            bottom: calc(12vh + 3cm);
+            z-index: 2;
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.85);
+            text-transform: uppercase;
+            white-space: nowrap;
+            pointer-events: auto;
+            text-shadow: 0 0 20px rgba(0, 180, 255, 0.25);
+        }
+        /* Capsule under left note */
+        .opportunity-capsule {
+            position: fixed;
+            left: 6%;
+            bottom: calc(12vh + 3cm - 36px);
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            backdrop-filter: blur(10px) saturate(120%);
+            -webkit-backdrop-filter: blur(10px) saturate(120%);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            pointer-events: auto;
+        }
+        .opportunity-dot {
+            width: 6px;
+            height: 6px;
+            background: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00ff88;
+            flex-shrink: 0;
+        }
+        /* X logo under capsule */
+        .x-logo-wrap {
+            position: fixed;
+            left: calc(6% + 1cm);
+            bottom: calc(12vh + 3cm - 80px);
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 1cm;
+            pointer-events: auto;
+        }
+        .x-logo-wrap svg {
+            width: 18px;
+            height: 18px;
+            fill: #ffffff;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
+        }
+        .footer-heading {
+            font-family: 'Dancing Script', cursive;
+            font-size: 120px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #ffffff;
+            text-transform: none;
+            text-shadow: 0 0 30px rgba(0, 180, 255, 0.35), 0 0 60px rgba(0, 120, 220, 0.2);
+            pointer-events: auto;
+            opacity: 0.95;
+            margin-left: 8cm;
+            margin-top: -1cm;
+            text-align: right;
+        }
+        .footer-quote {
+            font-family: 'Dancing Script', cursive;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: none;
+            text-align: right;
+            margin-top: -12px;
+            margin-left: 8cm;
+            pointer-events: auto;
+            opacity: 0.8;
+        }
+        /* Top-right corner tag */
+        .contact-corner-tag {
+            position: fixed;
+            top: 22px;
+            right: 26px;
+            z-index: 2;
+            font-family: 'Outfit', sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        @media (max-width: 900px) {
+            body {
+                overflow-y: auto;
+                overflow-x: hidden;
+                padding: 76px 20px 36px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 20px;
+            }
+
+            .back-pill {
+                top: 16px;
+                left: 16px;
+                padding: 7px 14px;
+            }
+
+            .contact-corner-tag {
+                top: 22px;
+                right: 16px;
+            }
+
+            .touch-hint {
+                position: static;
+                transform: none;
+                order: -1;
+                font-size: 11px;
+                padding: 7px 14px;
+            }
+
+            .contact-section {
+                position: static !important;
+                left: auto !important;
+                top: auto !important;
+                width: 100%;
+                max-width: 480px !important;
+                margin: 4px auto 0;
+            }
+
+            .heading {
+                font-size: clamp(2.4rem, 10vw, 3.6rem);
+            }
+
+            .desc {
+                height: auto;
+                overflow: visible;
+                font-size: 14px;
+            }
+
+            .linkedin-wrap,
+            .github-wrap {
+                position: static;
+                right: auto;
+                top: auto;
+                bottom: auto;
+                transform: none;
+                justify-content: center;
+                width: 100%;
+            }
+
+            .left-note {
+                position: static;
+                left: auto;
+                bottom: auto;
+                white-space: normal;
+                font-size: 14px;
+                margin-top: 6px;
+            }
+
+            .opportunity-capsule {
+                position: static;
+                left: auto;
+                bottom: auto;
+            }
+
+            .x-logo-wrap {
+                position: static;
+                left: auto;
+                bottom: auto;
+                justify-content: center;
+                gap: 24px;
+            }
+
+            .glass-footer {
+                position: static;
+                width: 100vw;
+                height: auto;
+                padding: 28px 16px;
+                margin-top: 8px;
+            }
+
+            .footer-heading {
+                font-size: clamp(2.8rem, 12vw, 4.4rem);
+                margin: 0;
+                text-align: center;
+            }
+
+            .footer-quote {
+                margin: 4px 0 0;
+                text-align: center;
+                font-size: clamp(1rem, 4vw, 1.3rem);
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="water-canvas"></canvas>
+    <a href="index.html" class="back-pill">BACK TO HOME</a>
+    <div class="touch-hint">Try touching the fishes</div>
+    <div class="contact-corner-tag">BASED IN INDIA</div>
+
+    <!-- Contact section: minimal cinematic "Let's Connect" over the aquarium -->
+    <div class="contact-section">
+        <span class="label">GET IN TOUCH</span>
+        <h1 class="heading">Let's Connect.</h1>
+        <p class="desc">
+            Have an idea, an opportunity or simply want to connect?<br>
+            I'd love to hear from you.
+        </p>
+        <a href="mailto:bharath2713118@gmail.com?subject=Contact%20from%20Portfolio" class="btn" target="_blank">SEND A MAIL <span>↗</span></a>
+    </div>
+
+    <!-- Right side: GitHub block (original position) -->
+    <div class="github-wrap">
+        <canvas id="github-canvas"></canvas>
+        <a class="glass-btn" href="https://github.com/bharath22625-svg" target="_blank" rel="noopener">CHECK MY GITHUB</a>
+    </div>
+
+    <!-- Right side: LinkedIn block (moved up) -->
+    <div class="linkedin-wrap">
+        <canvas id="linkedin-canvas"></canvas>
+        <a class="glass-btn" href="https://www.linkedin.com/in/bharath-mahesh-reddy-chevuri-85069b32a" target="_blank" rel="noopener">LINKEDIN PROFILE</a>
+    </div>
+
+    <!-- Contact page — koi background with click/touch water ripples -->
+    <script src="assets/js/koi-ripples.js"></script>
+    <script type="module" src="assets/js/github-block.js"></script>
+    <script type="module" src="assets/js/linkedin-block.js"></script>
+    <div class="glass-footer">
+        <div class="footer-content">
+            <div class="footer-heading">OPEN BUILDS</div>
+            <div class="footer-quote">Stay curious. Create endlessly.</div>
+        </div>
+    </div>
+    <div class="left-note">FIND ME BEYOND THIS SPACE.</div>
+    <div class="opportunity-capsule"><div class="opportunity-dot"></div>Open to Opportunities</div>
+    <div class="x-logo-wrap">
+        <a href="https://x.com/Mikeykun2713" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-label="X"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        <a href="https://discord.com/users/1388491110627934382" target="_blank" rel="noopener" class="discord-link"><img src="assets/White Discord Clyde Logo on Transparency.png" alt="Discord" style="width: 20px; height: auto; display: block;"/></a>
+        <a href="https://github.com/bharath22625-svg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-label="GitHub" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+    </div>
+</body>
+</html>

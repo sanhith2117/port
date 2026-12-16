@@ -520,8 +520,10 @@ header {
 .project-section {
     position: relative;
     padding: 0;
+    scroll-margin-top: 96px;   /* keep deep-linked project cards clear of the fixed nav */
     transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
     perspective: 1200px;
+    contain: layout style;
 }
 
 .card-content {
@@ -533,8 +535,8 @@ header {
         rgba(36, 29, 6, 0.55) 50%,
         rgba(15, 12, 3, 0.75) 100%
     );
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
     border-radius: 30px;
     border: 1px solid rgba(255, 215, 0, 0.22);
     padding: 3.5rem 4rem;
@@ -620,27 +622,62 @@ header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 3.5rem;
+    gap: 2rem;
     transform-style: preserve-3d;
     position: relative;
     z-index: 2;
 }
 
 .project-info {
-    flex: 4;
-    padding-right: 3rem;
+    flex: 3;
+    padding-right: 2rem;
     transform: translateZ(28px);
     transform-style: preserve-3d;
 }
 
 .project-visual {
-    flex: 1;
+    flex: 2;
     display: flex;
     justify-content: flex-end;
     align-items: center;
     perspective: 1000px;
     transform: translateZ(48px);
     transform-style: preserve-3d;
+}
+
+/* Card-specific unique layouts */
+
+/* Card 1: Phenopredict — text left-aligned, image right */
+#phenopredict-card .project-layout {
+    justify-content: flex-start;
+    gap: 3rem;
+}
+#phenopredict-card .project-info {
+    flex: 4;
+    padding-right: 0;
+    text-align: left;
+}
+#phenopredict-card .project-visual {
+    flex: 1.5;
+    justify-content: center;
+}
+#phenopredict-card .project-info h2,
+#phenopredict-card .project-info p,
+#phenopredict-card .project-info .project-links {
+    text-align: left;
+}
+
+/* Card 2: QuizForge AI — better spacing between text and picture */
+#quizforge-card .project-layout {
+    gap: 6rem;
+}
+#quizforge-card .project-info {
+    flex: 3.5;
+    padding-right: 5rem;
+}
+#quizforge-card .project-visual {
+    flex: 1.5;
+    justify-content: center;
 }
 
 .interactive-img {
@@ -723,8 +760,9 @@ h2 {
 }
 
 .visual-link {
+    width: 100%;
     display: flex;
-    justify-content: center;
+    justify-content: flex-end;
     align-items: center;
     text-decoration: none;
     cursor: pointer;
@@ -740,6 +778,15 @@ p {
     line-height: 1.8;
     margin-bottom: 0;
     font-size: 1.2rem;
+}
+
+.project-info p {
+    margin-bottom: 1.2rem;
+    line-height: 1.7;
+}
+
+.project-info p:last-child {
+    margin-bottom: 0;
 }
 
 .project-links {
@@ -855,16 +902,22 @@ h3 {
     filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 25px rgba(255, 215, 0, 0.18));
     animation: float-robot 4s ease-in-out infinite alternate;
     transform: translateZ(20px);
+    will-change: transform;
 }
 
 /* Optional clean thumbnail style for future project cards */
 .project-thumb {
-    width: 100%;
-    max-width: 240px;
+    width: auto;
+    max-width: 440px;
     height: auto;
-    border-radius: 20px;
-    border: 1px solid rgba(255, 215, 0, 0.3);
-    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 215, 0, 0.16);
+    border-radius: 0;
+    border: none !important;
+    box-shadow: none !important;
+    object-fit: contain;
+    background: transparent;
+    display: block;
+    margin-left: auto;
+    margin-right: 0;
 }
 
 /* ==========================================================================
@@ -1048,5 +1101,132 @@ h3 {
 @keyframes sep-pulse {
     0% { opacity: 0.5; transform: scale(0.9); }
     100% { opacity: 1; transform: scale(1.1); }
-}&  
- 
+}
+/* Work divider - reference marker after projects section */
+.work-divider {
+    height: 0;
+    margin: 40vh 0 0 0;
+    border-top: 1px solid transparent;
+    opacity: 0;
+}
+
+/* Mobile & Tablet Responsive Adjustments (Desktop untouched) */
+@media (max-width: 1180px) {
+    .intro-hero {
+        left: 0;
+        top: -28px;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        width: 100%;
+        padding: 0 24px;
+        gap: 1.2rem;
+    }
+
+    .intro-hero-left {
+        align-items: center;
+        max-width: 100%;
+    }
+
+    .intro-motto {
+        margin-left: 0;
+        top: -12px;
+        text-align: center;
+        font-size: clamp(0.82rem, 2.6vw, 1.3rem);
+        letter-spacing: clamp(3px, 1.2vw, 7px);
+    }
+
+    .intro-quote {
+        position: static;
+        transform: none;
+        width: min(90vw, 460px);
+        text-align: center;
+        font-size: clamp(1.28rem, 3.6vw, 1.7rem);
+        line-height: 1.7;
+        margin-top: 0.25rem;
+        padding: 0.12em 0.25em;
+    }
+}
+
+@media (max-width: 768px) {
+    .intro-nav {
+        gap: 0.85rem;
+        font-size: 0.78rem;
+    }
+
+    .intro-nav a {
+        letter-spacing: 0.1em;
+    }
+
+    .intro-hero {
+        --name-fs: clamp(2.6rem, 11.5vw, 5.4rem);
+        top: -16px;
+        padding: 0 16px;
+    }
+
+    .intro-tagline {
+        display: none;
+    }
+
+    .intro-marquee {
+        bottom: 64px;
+    }
+
+    .container {
+        padding: 5.5rem 1.1rem 2rem;
+    }
+
+    .projects-list {
+        gap: 2.5rem;
+    }
+
+    .card-content {
+        padding: 2rem 1.35rem;
+        border-radius: 22px;
+    }
+
+    .project-visual {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .project-thumb,
+    .dna-canvas {
+        max-width: 100% !important;
+        height: auto;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .github-link {
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+
+    .explore-btn {
+        padding: 0.75rem 1.35rem;
+        font-size: 0.92rem;
+    }
+
+    .work-divider {
+        margin-top: 18vh;
+    }
+}
+
+@media (max-width: 480px) {
+    .intro-corner-tag,
+    .intro-corner-bottom-left {
+        font-size: 0.56rem;
+        letter-spacing: 0.1em;
+    }
+
+    .intro-marquee {
+        bottom: 52px;
+    }
+
+    .mw {
+        font-size: 0.82rem;
+        letter-spacing: 2px;
+    }
+}

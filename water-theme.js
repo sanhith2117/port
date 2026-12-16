@@ -992,7 +992,6 @@ document.addEventListener('DOMContentLoaded', () => {
         b.swayAmp = 12 + Math.random() * 18;
         b.swaySpeed = 0.8 + Math.random() * 0.8;
         b.swayPhase = Math.random() * Math.PI * 2;
-        b.topPopOffset = 74 + Math.random() * 20;
         b.el.style.width = `${size.toFixed(1)}px`;
         b.el.style.height = `${size.toFixed(1)}px`;
         const initX = b.x + Math.sin(b.swayPhase) * b.swayAmp;
@@ -1153,57 +1152,67 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let lastTime = performance.now();
+    let bubbleRafId = null;
 
     function animateBubbles(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        bubbleRafId = null;
+        if (document.hidden) return;
+
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
         lastTime = now;
         const timeSec = now * 0.001;
 
         sloshEnergy *= Math.pow(0.18, dt);
         if (sloshEnergy < 0.002) sloshEnergy = 0;
 
-        bCtx.clearRect(0, 0, vw, vh);
-
         const clipViewportTop = currentTranslateY - 56;
         const waterVisible = fillProgress > 0.005 && (currentTranslateY - 100) < vh;
-        const surfaceVisibleOnScreen = rawTranslateY > 12;
+        const waterClippedOut = lakebedStage ? (lakebedTopViewport + 245 <= 0) : false;
+        const waterOnScreen = waterVisible && !waterClippedOut;
 
-        if (waterVisible && rawTranslateY > -130) {
+        if (waterOnScreen && rawTranslateY > -130) {
             drawWaterSurface(timeSec, sloshEnergy);
         }
 
-        if (lakebedVisible || currentTranslateY < vh) {
+        if (lakebedVisible) {
             drawLakebed(timeSec, dt);
         }
 
-        for (let i = 0; i < bubbles.length; i++) {
-            const b = bubbles[i];
-            b.depth -= b.speed * dt;
-            b.swayPhase += b.swaySpeed * dt;
-            const drawX = b.x + Math.sin(b.swayPhase) * b.swayAmp;
+        if (waterOnScreen) {
+            bCtx.clearRect(0, 0, vw, vh);
 
-            const waveYInCanvas = getFrontWaveY(drawX, timeSec, sloshEnergy);
-            const surfaceClipDepth = waveYInCanvas - 44;
-            const popDepth = surfaceVisibleOnScreen ? surfaceClipDepth : b.topPopOffset;
+            for (let i = 0; i < bubbles.length; i++) {
+                const b = bubbles[i];
+                b.depth -= b.speed * dt;
+                b.swayPhase += b.swaySpeed * dt;
+                const drawX = b.x + Math.sin(b.swayPhase) * b.swayAmp;
 
-            if (b.depth - b.r > vh + 140) {
-                resetBubbleData(b, popDepth + b.r + Math.random() * 90);
-                continue;
-            }
+                const waveYInCanvas = getFrontWaveY(drawX, timeSec, sloshEnergy);
+                // The surface canvas itself is shifted up by surfaceScrollOut once the water is
+                // fully risen — include it so the pop line matches the TRUE animated surface line
+                // (in viewport coords) instead of a stale line near the top of the screen
+                const surfaceScrollOut = Math.max(-130, Math.min(0, rawTranslateY));
+                const popDepth = waveYInCanvas - 44 + surfaceScrollOut;
 
-            if (b.depth - b.r <= popDepth) {
-                const popViewportY = Math.max(22, clipViewportTop + popDepth + b.r * 0.35);
-                if (waterVisible && popViewportY < vh - 4) {
-                    spawnPop(drawX, popViewportY, b.r);
+                if (b.depth - b.r > vh + 140) {
+                    resetBubbleData(b, popDepth + b.r + Math.random() * 90);
+                    continue;
                 }
-                resetBubbleData(b);
-                continue;
+
+                if (b.depth - b.r <= popDepth) {
+                    const popViewportY = clipViewportTop + popDepth + b.r * 0.35;
+                    // Show the pop splash only when the water surface itself is on screen;
+                    // if the surface is above the viewport, the bubble just silently recycles
+                    if (popViewportY > -40 && popViewportY < vh - 4) {
+                        spawnPop(drawX, popViewportY, b.r);
+                    }
+                    resetBubbleData(b);
+                    continue;
+                }
+
+                b.el.style.transform = `translate3d(${(drawX - b.r).toFixed(1)}px, ${(b.depth - b.r).toFixed(1)}px, 0)`;
             }
 
-            b.el.style.transform = `translate3d(${(drawX - b.r).toFixed(1)}px, ${(b.depth - b.r).toFixed(1)}px, 0)`;
-        }
-
-        if (waterVisible) {
             for (let i = pops.length - 1; i >= 0; i--) {
                 const p = pops[i];
                 p.age += dt;
@@ -1255,11 +1264,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         } else {
-            pops.length = 0;
+            if (pops.length > 0) {
+                pops.length = 0;
+                bCtx.clearRect(0, 0, vw, vh);
+            }
         }
 
-        requestAnimationFrame(animateBubbles);
+        bubbleRafId = requestAnimationFrame(animateBubbles);
     }
 
-    requestAnimationFrame(animateBubbles);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            if (bubbleRafId !== null) {
+                cancelAnimationFrame(bubbleRafId);
+                bubbleRafId = null;
+            }
+        } else if (bubbleRafId === null) {
+            lastTime = performance.now();
+            bubbleRafId = requestAnimationFrame(animateBubbles);
+        }
+    });
+
+    bubbleRafId = requestAnimationFrame(animateBubbles);
 });

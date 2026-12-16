@@ -248,13 +248,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const ctx = canvas.getContext('2d');
         let angle = 0;
+        let lastTime = 0;
+        let dnaRafId = null;
+        let dnaVisible = true;
         const r = 55;
         const heightStr = 450;
         const yOffset = 25;
 
-        function draw() {
+        function draw(now) {
+            dnaRafId = null;
+            if (!dnaVisible || document.hidden) return;
+
+            const dt = lastTime ? Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)) : 1 / 60;
+            lastTime = now;
+
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            angle += 0.003;
+            angle += 0.18 * dt;
 
             const segments = [];
             const steps = 150;
@@ -309,7 +318,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             ctx.lineCap = 'round';
 
-            segments.forEach(seg => {
+            for (let i = 0; i < segments.length; i++) {
+                const seg = segments[i];
                 const scale1 = fov / (viewerDistance - seg.p1.z);
                 const px1 = 150 + seg.p1.x * scale1;
                 const py1 = 200 + (seg.p1.y - 200) * scale1;
@@ -335,12 +345,44 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 ctx.stroke();
-            });
+            }
 
             ctx.globalAlpha = 1.0;
-            requestAnimationFrame(draw);
+            dnaRafId = requestAnimationFrame(draw);
         }
-        draw();
+
+        function startDna() {
+            if (dnaRafId === null && dnaVisible && !document.hidden) {
+                lastTime = 0;
+                dnaRafId = requestAnimationFrame(draw);
+            }
+        }
+
+        function stopDna() {
+            if (dnaRafId !== null) {
+                cancelAnimationFrame(dnaRafId);
+                dnaRafId = null;
+            }
+            lastTime = 0;
+        }
+
+        if (typeof IntersectionObserver !== 'undefined') {
+            const dnaObserver = new IntersectionObserver((entries) => {
+                for (let i = 0; i < entries.length; i++) {
+                    dnaVisible = entries[i].isIntersecting;
+                    if (dnaVisible) startDna();
+                    else stopDna();
+                }
+            }, { threshold: 0 });
+            dnaObserver.observe(canvas);
+        } else {
+            startDna();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopDna();
+            else startDna();
+        });
     }
 
     // Spatial UI 3D Card Engine & Specular Cursor Light Tracking (applies only to cards without .non-interactive-card)
@@ -394,10 +436,39 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Ambient Golden Cursor Fog: softly trails pointer motion and fades away when still
+    // Ambient Golden Cursor Fog: softly trails pointer motion and fades away when still.
+    // Restricted to the HOME part (#home intro section): once the user scrolls past it,
+    // no new puffs are emitted and the remaining mist fades out.
     (function initGoldCursorFog() {
         const fogCanvas = document.getElementById('cursor-fog-canvas');
         if (!fogCanvas) return;
+
+        const homeSec = document.getElementById('home');
+        const surfaceCanvas = document.getElementById('water-surface-canvas');
+        let slosh = 0;                       // mirrors water-theme.js sloshEnergy
+        let lastSloshScroll = window.scrollY;
+
+        // Front water-surface wave in canvas coords — mirrors getFrontWaveY() in water-theme.js
+        function frontWaveY(x, timeSec, sl) {
+            const amp = 1 + sl;
+            return 64
+                + Math.sin(x * 0.0046 + timeSec * 1.15) * (9.5 * amp)
+                + Math.sin(x * 0.0112 - timeSec * 1.75 + 1.4) * (5.2 * amp)
+                + Math.sin(x * 0.0225 + timeSec * 2.4 + 2.8) * (2.2 * amp);
+        }
+        // Conservative viewport Y of the water's highest surface point (for gating/clamping)
+        function waterTopViewY() {
+            let y = window.innerHeight;
+            if (homeSec) y = Math.min(y, homeSec.offsetTop + homeSec.offsetHeight - window.scrollY);
+            if (surfaceCanvas) {
+                const r = surfaceCanvas.getBoundingClientRect();
+                if (r.top < y) y = r.top + 64 - 17 * (1 + slosh);   // canvas top + wave base − max amplitude
+            }
+            return y;
+        }
+        function inHomePart() {
+            return waterTopViewY() > 0;   // black home area still visible above the water
+        }
 
         const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (prefersReducedMotion) return;
@@ -485,9 +556,19 @@ document.addEventListener('DOMContentLoaded', () => {
             lastTime = now;
 
             const idleSec = (now - lastMoveTime) * 0.001;
-            if (idleSec > 0.14) {
-                // Smoothly fade out fog when cursor stops moving
-                activity *= Math.exp(-2.6 * dt);
+            const waterY = waterTopViewY();
+            const homeActive = waterY > 0;
+
+            // Track water slosh exactly like water-theme.js so the cutoff wave matches the surface
+            const sNow = window.scrollY;
+            const dS = sNow - lastSloshScroll;
+            lastSloshScroll = sNow;
+            if (dS !== 0) slosh = Math.min(0.55, slosh + Math.abs(dS) * 0.003);
+            slosh *= Math.pow(0.18, dt);
+            if (slosh < 0.002) slosh = 0;
+            if (idleSec > 0.14 || !homeActive) {
+                // Smoothly fade out fog when cursor stops moving OR when past the home section
+                activity *= Math.exp((homeActive ? -2.6 : -7) * dt);
                 if (activity < 0.003) activity = 0;
             }
 
@@ -497,13 +578,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const prevFogY = fogY;
             fogX += (targetX - fogX) * follow;
             fogY += (targetY - fogY) * follow;
+            // the fog head never crosses the waterline
+            fogY = Math.min(fogY, Math.max(0, waterY - 2));
 
             const fogVx = dt > 0 ? (fogX - prevFogX) / dt : 0;
             const fogVy = dt > 0 ? (fogY - prevFogY) / dt : 0;
 
             emitCooldown -= dt;
             const trailDist = Math.hypot(fogX - lastEmitX, fogY - lastEmitY);
-            if (activity > 0.03 && (trailDist >= 6 || emitCooldown <= 0)) {
+            if (homeActive && activity > 0.03 && (trailDist >= 6 || emitCooldown <= 0)) {
                 spawnPuff(fogX, fogY, fogVx, fogVy, activity);
                 if (activity > 0.35) {
                     spawnPuff(fogX, fogY, fogVx, fogVy, activity * 0.85);
@@ -517,8 +600,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.save();
             ctx.globalCompositeOperation = 'screen';
 
-            // Soft lush core mist around trailing fog head
-            if (hasCursor && activity > 0.005) {
+            // Soft lush core mist around trailing fog head (home part only)
+            if (hasCursor && homeActive && activity > 0.005) {
                 drawSoftMist(
                     fogX,
                     fogY,
@@ -549,6 +632,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 const drawAlpha = p.alpha * envelope * fadeFactor;
                 drawSoftMist(p.x, p.y, p.r, p.shade, drawAlpha);
             }
+            ctx.restore();
+
+            // Wave-accurate, soft cutoff: erase everything at/below the ANIMATED front water
+            // surface, so the fog melts exactly into the wavy waterline (never enters the water)
+            if (surfaceCanvas) {
+                const timeSec = now * 0.001;
+                const sTop = surfaceCanvas.getBoundingClientRect().top;
+                ctx.save();
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.moveTo(-60, sTop + frontWaveY(0, timeSec, slosh));
+                for (let x = 8; x <= vw + 8; x += 8) {
+                    ctx.lineTo(x, sTop + frontWaveY(x, timeSec, slosh));
+                }
+                ctx.lineTo(vw + 60, vh + 80);
+                ctx.lineTo(-60, vh + 80);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(0, 0, 0, 1)';
+                ctx.shadowColor = 'rgba(0, 0, 0, 1)';
+                ctx.shadowBlur = 16;   // feathers the edge — fog fades softly into the waterline
+                ctx.fill();
+                ctx.restore();
+            }
 
             if (activity > 0.003 || puffs.length > 0) {
                 rafId = requestAnimationFrame(stepFog);
@@ -566,10 +672,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         window.addEventListener('mousemove', (e) => {
+            const waterY = waterTopViewY();
+            const clampedY = Math.min(e.clientY, Math.max(0, waterY - 2));   // never below the waterline
             if (!hasCursor) {
                 hasCursor = true;
                 targetX = fogX = lastEventX = lastEmitX = e.clientX;
-                targetY = fogY = lastEventY = lastEmitY = e.clientY;
+                targetY = fogY = lastEventY = lastEmitY = clampedY;
                 lastMoveTime = performance.now();
                 return;
             }
@@ -580,11 +688,11 @@ document.addEventListener('DOMContentLoaded', () => {
             lastEventX = e.clientX;
             lastEventY = e.clientY;
             targetX = e.clientX;
-            targetY = e.clientY;
+            targetY = clampedY;
 
-            if (moveDist >= 1.2) {
+            if (moveDist >= 1.2 && e.clientY < waterY) {
                 lastMoveTime = performance.now();
-                // Smoothly awaken fog even on slow movement
+                // Smoothly awaken fog even on slow movement (home part only)
                 activity = Math.min(1, activity + Math.min(0.32, 0.06 + moveDist * 0.012));
                 wakeFog();
             }
@@ -622,7 +730,34 @@ document.addEventListener('DOMContentLoaded', () => {
         nav.classList.toggle('nav-hidden', !!pastWork);
     }
 
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    let navTicking = false;
+    function scheduleNavUpdate() {
+        if (!navTicking) {
+            navTicking = true;
+            requestAnimationFrame(() => {
+                navTicking = false;
+                update();
+            });
+        }
+    }
+
+    window.addEventListener('scroll', scheduleNavUpdate, { passive: true });
+    window.addEventListener('resize', scheduleNavUpdate, { passive: true });
     update();
+})();
+
+/* Deep links: arriving with a hash like #phenopredict-card (e.g. from a project
+   page's "Back to Projects" button) scrolls to that exact project card */
+(function () {
+    function goToHash() {
+        const id = decodeURIComponent((location.hash || '').slice(1));
+        if (!id) return;
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (location.hash) {
+        // after full load (fonts/images settled) + a fallback in case load already fired
+        window.addEventListener('load', () => setTimeout(goToHash, 250));
+        setTimeout(goToHash, 700);
+    }
 })();

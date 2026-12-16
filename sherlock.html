@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Sherlock AI</title>
+    <script type="importmap">
+        {
+            "imports": {
+                "falling-snow": "./assets/lib/falling-snow/index.js"
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+            background: #040912;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+            display: none;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            background: #040912;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: url('assets/winter.png') center center / cover no-repeat;
+            transform: translateZ(0);
+            will-change: transform;
+            pointer-events: none;
+        }
+
+        .back-projects-btn {
+            position: fixed;
+            top: 22px;
+            right: 26px;
+            z-index: 10000;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: rgba(225, 238, 255, 0.92);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 16px;
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: background 0.28s ease, border-color 0.28s ease, color 0.28s ease, transform 0.28s ease;
+            cursor: pointer;
+        }
+
+        .back-projects-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .sherlock-left-img {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh - 305px);
+            z-index: 1000;
+            display: block;
+            max-width: 620px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-left-img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-text {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh - 305px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text p {
+            margin-bottom: 1.2rem;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        .sherlock-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .sherlock-text-2 {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh + 150px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text-2 p {
+            margin-bottom: 0;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        .sherlock-right-img {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh + 150px);
+            z-index: 1000;
+            display: block;
+            max-width: 620px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-right-img:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-left-img-3 {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh + 650px);
+            z-index: 1000;
+            display: block;
+            max-width: 620px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-left-img-3:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-text-3 {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh + 650px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text-3 p {
+            margin-bottom: 0;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        .sherlock-left-img-4 {
+            position: absolute;
+            left: calc(6% + 100px);
+            top: calc(50vh + 1150px);
+            z-index: 1000;
+            display: block;
+            max-width: 420px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-left-img-4:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-text-4 {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh + 1150px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text-4 p {
+            margin-bottom: 0;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        .sherlock-left-img-5 {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh + 1650px);
+            z-index: 1000;
+            display: block;
+            max-width: 620px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-left-img-5:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-text-5 {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh + 1650px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text-5 p {
+            margin-bottom: 0;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        .sherlock-left-img-6 {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh + 2150px);
+            z-index: 1000;
+            display: block;
+            max-width: 620px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-left-img-6:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-text-6 {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh + 2150px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text-6 p {
+            margin-bottom: 0;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        .sherlock-left-img-7 {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh + 2650px);
+            z-index: 1000;
+            display: block;
+            max-width: 620px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-left-img-7:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-text-7 {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh + 2650px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text-7 p {
+            margin-bottom: 0;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        .sherlock-left-img-8 {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh + 3150px);
+            z-index: 1000;
+            display: block;
+            max-width: 620px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-left-img-8:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-text-8 {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh + 3150px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text-8 p {
+            margin-bottom: 0;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        .sherlock-left-img-9 {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh + 3650px);
+            z-index: 1000;
+            display: block;
+            max-width: 620px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-left-img-9:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-text-9 {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh + 3650px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text-9 p {
+            margin-bottom: 0;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        .sherlock-left-img-10 {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh + 4150px);
+            z-index: 1000;
+            display: block;
+            max-width: 620px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-left-img-10:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-text-10 {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh + 4150px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text-10 p {
+            margin-bottom: 0;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        .sherlock-left-img-11 {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh + 4650px);
+            z-index: 1000;
+            display: block;
+            max-width: 620px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-left-img-11:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-text-11 {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh + 4650px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text-11 p {
+            margin-bottom: 0;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        .sherlock-left-img-12 {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh + 5150px);
+            z-index: 1000;
+            display: block;
+            max-width: 620px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-left-img-12:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-text-12 {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh + 5150px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text-12 p {
+            margin-bottom: 0;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        .sherlock-left-img-13 {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh + 5650px);
+            z-index: 1000;
+            display: block;
+            max-width: 620px;
+            width: auto;
+            height: auto;
+            opacity: 0.95;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.32), 0 0 50px rgba(255, 255, 255, 0.15);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            will-change: transform;
+        }
+
+        .sherlock-left-img-13:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.55), 0 0 60px rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sherlock-text-13 {
+            position: absolute;
+            left: calc(6% + 700px);
+            top: calc(50vh + 5650px);
+            z-index: 1000;
+            max-width: calc(100vw - (6% + 700px) - 20px);
+            line-height: 1.8;
+            color: #e8f4ff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+            pointer-events: auto;
+        }
+
+        .sherlock-text-13 p {
+            margin-bottom: 0;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #d6eaff;
+        }
+
+        /* Extra scrollable space for adding more images later */
+        .scroll-spacer {
+            height: 9000px;
+        }
+
+        .thin-bar {
+            position: absolute;
+            left: 6%;
+            top: calc(50vh + 6300px);
+            width: calc(100vw - (6% + 700px) - 20px);
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            z-index: 1000;
+        }
+
+        /* Responsive tablet & mobile stacked layout (desktop untouched) */
+        @media (max-width: 1120px) {
+            body {
+                padding: 84px 20px 56px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 18px;
+            }
+
+            .back-projects-btn {
+                top: 16px;
+                right: 16px;
+                padding: 8px 14px;
+                font-size: 10px;
+            }
+
+            [class^="sherlock-left-img"],
+            [class^="sherlock-right-img"] {
+                position: static !important;
+                left: auto !important;
+                top: auto !important;
+                width: 100% !important;
+                max-width: 680px !important;
+                height: auto !important;
+                margin: 8px auto 0;
+            }
+
+            [class^="sherlock-text"] {
+                position: static !important;
+                left: auto !important;
+                top: auto !important;
+                width: 100% !important;
+                max-width: 680px !important;
+                margin: 0 auto 28px;
+                line-height: 1.7;
+            }
+
+            [class^="sherlock-text"] p {
+                font-size: clamp(0.98rem, 2.8vw, 1.1rem) !important;
+            }
+
+            .thin-bar {
+                position: static !important;
+                width: min(85%, 680px) !important;
+                margin: 12px auto 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html#sherlock-card" class="back-projects-btn">Back to Projects</a>
+    <img src="assets/sherlock/01.png" alt="Sherlock 01" class="sherlock-left-img" decoding="async">
+    <div class="sherlock-text">
+        <p>Agentic Sherlock AI is an advanced digital forensic investigation platform built on the H-MACFR research framework. It transforms fragmented digital evidence into structured and explainable cyber incident reconstructions. Five specialized AI agents collaborate to analyse evidence across multiple forensic domains. A Master Supervisor orchestrates their findings through a hierarchical investigation process. With cryptographic custody preservation and verifiable proof chains, every conclusion remains traceable, transparent and evidence-backed.</p>
+    </div>
+    <img src="assets/sherlock/02.png" alt="Sherlock 02" class="sherlock-right-img" decoding="async">
+    <div class="sherlock-text-2">
+        <p>A secure sign-in portal for authorized digital forensic investigators and reviewers. Access to the investigation workspace is protected through role-based access control and JWT authentication. Investigators can securely enter their credentials to access the forensic environment. Every sign-in and investigation event is recorded in a tamper-evident case audit ledger. Designed to ensure controlled access, accountability and integrity throughout the investigation process.</p>
+    </div>
+    <img src="assets/sherlock/03.png" alt="Sherlock 03" class="sherlock-left-img-3" loading="lazy" decoding="async">
+    <div class="sherlock-text-3">
+        <p>A centralized forensic dashboard for managing digital investigation cases and monitoring system activity. Provides an overview of cases, evidence vaults, forensic artifacts and audit chain status. Investigators can create new cases, access dedicated forensic workspaces and manage investigation records. Tenant Governance enables controlled management of organizations, users, vaults and access permissions. Real-time telemetry and GPU provider information offer visibility into the platform's investigation infrastructure.</p>
+    </div>
+    <img src="assets/sherlock/04.png" alt="Sherlock 04" class="sherlock-left-img-4" loading="lazy" decoding="async">
+    <div class="sherlock-text-4">
+        <p>Create new forensic investigation cases by assigning a unique case number and descriptive title. Initialize a dedicated chain-of-custody container for securely managing case evidence. Provide optional intake context with preliminary investigation notes or evidence source details. Automated Scenario Discovery eliminates manual incident classification by analysing collected artifacts. Create and launch a dedicated Forensic Lab to begin the H-MACFR investigation workflow.</p>
+    </div>
+    <img src="assets/sherlock/05.png" alt="Sherlock 05" class="sherlock-left-img-5" loading="lazy" decoding="async">
+    <div class="sherlock-text-5">
+        <p>The Evidence & Vault workspace manages the secure acquisition and preservation of digital forensic evidence. Investigators can upload artifacts from multiple sources for automated classification and analysis. Each artifact is protected using AES-256-GCM encryption and cryptographic hashing algorithms. Built-in verification tools validate evidence integrity, track custody records and manage remote GPU access. Once all evidence is secured, investigators can seal the vault and initiate the complete H-MACFR investigation workflow.</p>
+    </div>
+    <img src="assets/sherlock/06.png" alt="Sherlock 06" class="sherlock-left-img-6" loading="lazy" decoding="async">
+    <div class="sherlock-text-6">
+        <p>The Artifacts Explorer provides a centralized view of all normalized forensic evidence extracted from registered case files. Artifacts are categorized into logs, email, disk and network evidence for easier investigation. Each record includes source information, timestamps, unique identifiers and automated extraction metadata. Investigators can inspect original working-copy bytes to validate evidence and examine specific forensic details. This workspace enables precise artifact analysis while maintaining traceability and evidence integrity throughout the investigation.</p>
+    </div>
+    <img src="assets/sherlock/07.png" alt="Sherlock 07" class="sherlock-left-img-7" loading="lazy" decoding="async">
+    <div class="sherlock-text-7">
+        <p>The Agent Runs workspace displays the execution results of five specialized forensic AI agents and the Master Supervisor. Each agent independently analyses evidence from its assigned domain, including disk, logs, network, memory and email. Deterministic observations are separated from AI-generated hypotheses to maintain investigative accuracy. Execution metrics, model status, failure details and prompt audit traces provide transparency into every agent run. The system preserves verified evidence and clearly reports inference limitations without fabricating investigative findings.</p>
+    </div>
+    <img src="assets/sherlock/08.png" alt="Sherlock 08" class="sherlock-left-img-8" loading="lazy" decoding="async">
+    <div class="sherlock-text-8">
+        <p>The Timeline workspace presents a chronological view of forensic events reconstructed from collected digital evidence. All events are organized using verified UTC timestamps to maintain accurate temporal sequencing. Investigators can switch between the complete event timeline and correlated incident attack-chain events. Events can be filtered by evidence type, searched by identifiers and examined using Explainable AI. Timestamp validation and anomaly handling help distinguish verified events from uncertain temporal evidence.</p>
+    </div>
+    <img src="assets/sherlock/09.png" alt="Sherlock 09" class="sherlock-left-img-9" loading="lazy" decoding="async">
+    <div class="sherlock-text-9">
+        <p>The Threat Graph visualizes relationships and dependencies between forensic evidence, artifacts and identified entities. It reconstructs potential attack paths by correlating IP addresses, domains, users and digital evidence. Interactive 3D and 2D visualizations reveal connections through causal and temporal relationships. Investigators can explore individual nodes, inspect evidence provenance and identify high-signal threat connections. Powered by NetworkX graph analysis, it transforms fragmented forensic findings into an interconnected view of the incident.</p>
+    </div>
+    <img src="assets/sherlock/10.png" alt="Sherlock 10" class="sherlock-left-img-10" loading="lazy" decoding="async">
+    <div class="sherlock-text-10">
+        <p>The XAI Workstation provides transparent, evidence-based explanations for every forensic finding. It distinguishes verified observations, correlated evidence, agent inferences and unresolved conclusions. A four-tier correlation taxonomy classifies relationships based on causality, association and uncertainty. Investigators can inspect evidence provenance, alternative hypotheses and execution details through interactive deep dives. Built-in audit mechanisms and structured investigation claims ensure traceability, accountability and explainable forensic reasoning.</p>
+    </div>
+    <img src="assets/sherlock/11.png" alt="Sherlock 11" class="sherlock-left-img-11" loading="lazy" decoding="async">
+    <div class="sherlock-text-11">
+        <p>The SIS workspace manages versioned snapshots of the investigation's structured state and forensic findings. It consolidates agent outputs, evidence correlations, XAI claims and unresolved investigative limitations. Investigators can review causal relationships, inspect source evidence and evaluate alternative explanations. Built-in challenge resolution and approval mechanisms ensure findings undergo verification before sign-off. Each approved snapshot preserves investigative consistency, transparency and a traceable record of reconstruction decisions.</p>
+    </div>
+    <img src="assets/sherlock/12.png" alt="Sherlock 12" class="sherlock-left-img-12" loading="lazy" decoding="async">
+    <div class="sherlock-text-12">
+        <p>Sherlock AI is an evidence-grounded conversational assistant designed for interactive forensic investigations. It provides case-specific insights by analysing evidence, timelines, agent findings and investigation records. Investigators can ask questions about attack indicators, suspicious activities, forensic artifacts and unresolved findings. Suggested prompts enable quick exploration of case details, chronological events and evidence integrity. With case isolation and zero-fabrication principles, every response remains grounded in verifiable forensic evidence.</p>
+    </div>
+    <img src="assets/sherlock/13.png" alt="Sherlock 13" class="sherlock-left-img-13" loading="lazy" decoding="async">
+    <div class="sherlock-text-13">
+        <p>The Reports & Audit workspace generates immutable forensic investigation reports in PDF and canonical JSON formats. Reports include cryptographic hashes to ensure integrity, authenticity and verifiable evidence preservation. Investigators can review report versions, verify integrity and download finalized investigation records. A tamper-evident audit ledger maintains a chronological record of every significant case operation. Built-in verification mechanisms detect ledger inconsistencies and support secure forensic auditing and accountability.</p>
+    </div>
+    <div class="thin-bar"></div>
+
+    <script type="module">
+        import { Snowfall } from 'falling-snow';
+
+        new Snowfall({
+            count: 150,
+            wind: 0.2,
+            speed: 1,
+            size: [3, 20],
+            colors: ['#ffffff', '#eaf4ff'],
+            opacity: [0.35, 0.95],
+            spin: 1,
+            sway: 1,
+            depth: 1,
+            zIndex: 9999,
+            autoStart: true,
+            respectReducedMotion: true,
+            flake: 'mixed'
+        });
+    </script>
+</body>
+</html>

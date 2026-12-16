@@ -158,30 +158,45 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', () => {
         resize();
         updateVines();
-    });
+    }, { passive: true });
     
     window.addEventListener('load', () => {
+        docHeight = document.documentElement.scrollHeight;
         updateVines();
     });
+
+    if (typeof ResizeObserver !== 'undefined') {
+        const docObserver = new ResizeObserver(() => {
+            docHeight = document.documentElement.scrollHeight;
+        });
+        docObserver.observe(document.body);
+    }
     
     resize();
     updateVines();
     
+    let grassRafId = null;
+
     function animate(time) {
+        grassRafId = null;
+        if (document.hidden) return;
+
         ctx.clearRect(0, 0, width, height);
         
-        const currentDocHeight = document.documentElement.scrollHeight;
+        const currentDocHeight = docHeight || document.documentElement.scrollHeight;
+        const scrollTop = window.scrollY;
         
         ctx.save();
-        ctx.translate(0, -window.scrollY);
+        ctx.translate(0, -scrollTop);
         
         // Draw vines first so they are behind everything
         drawVines(time);
         
         // Draw grass
-        for(let blade of blades) {
+        for (let i = 0; i < blades.length; i++) {
+            const blade = blades[i];
             const actualY = currentDocHeight + blade.yOffset;
-            if (actualY > window.scrollY - 200 && actualY - blade.height < window.scrollY + height + 200) {
+            if (actualY > scrollTop - 200 && actualY - blade.height < scrollTop + height + 200) {
                 blade.draw(time, currentDocHeight);
             }
         }
@@ -195,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         ctx.restore();
         
-        requestAnimationFrame(animate);
+        grassRafId = requestAnimationFrame(animate);
     }
     
     function drawButterfly(x, y, time) {
@@ -391,13 +406,16 @@ document.addEventListener('DOMContentLoaded', () => {
     // Back to Top Button Logic
     const backToTopBtn = document.getElementById('back-to-top');
     if (backToTopBtn) {
+        let btnTicking = false;
         window.addEventListener('scroll', () => {
-            if (window.scrollY > 300) {
-                backToTopBtn.classList.add('visible');
-            } else {
-                backToTopBtn.classList.remove('visible');
+            if (!btnTicking) {
+                btnTicking = true;
+                requestAnimationFrame(() => {
+                    btnTicking = false;
+                    backToTopBtn.classList.toggle('visible', window.scrollY > 300);
+                });
             }
-        });
+        }, { passive: true });
         
         backToTopBtn.addEventListener('click', () => {
             window.scrollTo({
@@ -407,5 +425,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    requestAnimationFrame(animate);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            if (grassRafId !== null) {
+                cancelAnimationFrame(grassRafId);
+                grassRafId = null;
+            }
+        } else if (grassRafId === null) {
+            grassRafId = requestAnimationFrame(animate);
+        }
+    });
+
+    grassRafId = requestAnimationFrame(animate);
 });

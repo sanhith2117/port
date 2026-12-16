@@ -8,7 +8,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Great+Vibes&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=61">
+    <link rel="stylesheet" href="styles.css?v=64">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "./assets/lib/three/three.module.js"
+            }
+        }
+    </script>
 </head>
 <body>
     <!-- =======================================================================
@@ -31,7 +38,7 @@
             <a href="#home" class="active">Home</a>
             <a href="#work">Work</a>
             <a href="about.html">About</a>
-            <a href="#contact">Contact</a>
+            <a href="contact.html">Contact</a>
             <span class="nav-indicator" aria-hidden="true"></span>
         </nav>
         <div class="intro-hero">
@@ -106,12 +113,64 @@
                         <div class="project-visual">
                             <a href="quizforge.html" class="visual-link" title="Explore QuizForge AI">
                                 <div class="robot-container">
-                                    <img src="assets/quiz_robot_gold.png?v=2" alt="QuizForge AI Robot Mascot" class="robot-img">
+                                    <img src="assets/quiz_robot_gold.png?v=2" alt="QuizForge AI Robot Mascot" class="robot-img" loading="lazy" decoding="async">
                                 </div>
                             </a>
                         </div>
                     </div>
                 </article>
+
+            <!-- Project 3: Garuda -->
+            <article class="project-section non-interactive" id="garuda-card">
+                <div class="card-content non-interactive-card">
+                    <div class="project-layout">
+                        <div class="project-info">
+                            <span class="project-type-badge type-major">Type: Major</span>
+                            <h2><a href="#" class="title-link">Garuda</a></h2>
+                            <p><strong>GARUDA</strong> is an enterprise-grade Student Gate Pass and Campus Operations Management Platform designed to digitize campus access and student movement management. It provides instant gate pass generation, multi-role approval workflows, QR-based pass validation and visitor management with OTP verification. The platform supports students, mentors, HODs, security guards and administrators through dedicated dashboards. It also offers real-time activity tracking, automated pass management and centralized student records. The system aims to improve campus security, reduce manual work and make institutional operations faster and more efficient.</p>
+                            <div class="project-links">
+                                <h3>Source Code</h3>
+                                <a href="https://github.com/sai-kishor-980/garuda" target="_blank" class="github-link">https://github.com/sai-kishor-980/garuda</a>
+                                
+                                <div class="explore-container">
+                                    <a href="garuda.html" class="explore-btn">Explore Garuda</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="project-visual">
+                            <a href="#" class="visual-link" title="Explore Garuda">
+                                <img src="assets/Garuda.png?v=1" alt="Garuda Campus Operations Platform" class="project-thumb" loading="lazy" decoding="async" style="width: auto; max-width: 400px; height: auto; object-fit: contain; background: transparent; border: none; box-shadow: none; display: block;">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Project 4: Agentic Sherlock AI -->
+            <article class="project-section non-interactive" id="sherlock-card">
+                <div class="card-content non-interactive-card">
+                    <div class="project-layout">
+                        <div class="project-info">
+                            <span class="project-type-badge type-major">Type: Major</span>
+                            <h2><a href="#" class="title-link">Agentic Sherlock AI</a></h2>
+                            <p>Agentic Sherlock AI is an AI-powered digital forensic investigation platform. It analyzes disk, memory, network and system evidence. Its multi-agent architecture reconstructs cyber incidents through evidence correlation. It generates explainable, evidence-backed investigative findings. It ensures evidence integrity and maintains chain of custody.</p>
+                            <div class="project-links">
+                                <h3>Source Code</h3>
+                                <a href="https://github.com/sai-kishor-980/Agentic-Sherlock-AI" target="_blank" class="github-link">https://github.com/sai-kishor-980/Agentic-Sherlock-AI</a>
+                                
+                                <div class="explore-container">
+                                    <a href="sherlock.html" class="explore-btn">Explore Sherlock AI</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="project-visual">
+                            <a href="#" class="visual-link" title="Explore Agentic Sherlock AI">
+                                <img src="assets/sherf-crest.png?v=1" alt="Agentic Sherlock AI" class="project-thumb" loading="lazy" decoding="async" style="width: auto; max-width: 400px; height: auto; object-fit: contain; background: transparent; border: none; box-shadow: none; display: block;">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </article>
 
                 <!--
                 === NEW PROJECT CARD TEMPLATE (Copy & Paste above this comment) ===
@@ -141,6 +200,7 @@
                 -->
             </article>
         </section>
+        <div class="work-divider"></div>
     </main>
 
     <!-- =======================================================================
@@ -151,11 +211,1189 @@
         <canvas id="lakebed-canvas" class="lakebed-canvas"></canvas>
     </section>
 
-    <section class="black-outro" id="contact" aria-label="Outro"></section>
+    <section class="black-outro" id="contact" aria-label="Outro">
+        <div class="breakout-stage">
+            <p class="breakout-quote">Relax for a moment. Your next challenge can wait.</p>
+            <div class="breakout-canvas-wrap">
+                <!-- Breakout / Ping Pong Game Canvas -->
+                <canvas id="breakout-game" class="breakout-game"></canvas>
+                <div class="breakout-touch-controls" aria-label="Touch game controls">
+                    <button type="button" id="breakout-left-btn" class="touch-ctrl-btn" aria-label="Move paddle left">◀</button>
+                    <button type="button" id="breakout-start-btn" class="touch-ctrl-btn touch-ctrl-start">START</button>
+                    <button type="button" id="breakout-right-btn" class="touch-ctrl-btn" aria-label="Move paddle right">▶</button>
+                </div>
+            </div>
+            <aside class="breakout-rules" aria-label="Game rules">
+                <h2 class="breakout-rules-title">RULES</h2>
+                <ul class="breakout-rules-list rules-desktop">
+                    <li>Press <strong>S</strong> to start the game.</li>
+                    <li>Press <strong>A</strong> to move left.</li>
+                    <li>Press <strong>D</strong> to move right.</li>
+                </ul>
+                <ul class="breakout-rules-list rules-mobile">
+                    <li>Tap <strong>START</strong> to launch the ball.</li>
+                    <li>Hold <strong>◀</strong> / <strong>▶</strong> or drag to move.</li>
+                </ul>
+            </aside>
+        </div>
+
+        <!-- Interactive 3D Particle Sphere -->
+        <section class="particle-sphere-section" aria-label="Interactive 3D particle sphere">
+            <div class="particle-sphere-copy">
+                <h2 class="particle-sphere-heading">NOTHING IS STATIC.</h2>
+                <p class="particle-sphere-subtext">Even the smallest elements are always in motion.</p>
+            </div>
+            <canvas id="particle-sphere-canvas" class="particle-sphere-canvas"></canvas>
+            <aside class="sphere-appreciation" aria-label="Show appreciation">
+                <h2 class="appreciation-heading">ENJOYING THE EXPERIENCE?</h2>
+                <p class="appreciation-subtext"><em>If you like this website, show some love!</em></p>
+                <button type="button" id="appreciation-like-btn" class="appreciation-like-btn" aria-pressed="false" aria-label="Like this website">
+                    <svg class="appreciation-heart-svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="heart-liked-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#5ce1e6" />
+                                <stop offset="55%" stop-color="#7db6f0" />
+                                <stop offset="100%" stop-color="#8b74bd" />
+                            </linearGradient>
+                        </defs>
+                        <path class="appreciation-heart-path" d="M12 20.65c-.32 0-.63-.11-.88-.32C7.42 17.2 3.2 13.45 3.2 8.95 3.2 6.08 5.42 3.8 8.2 3.8c1.58 0 3.04.76 3.8 1.96.76-1.2 2.22-1.96 3.8-1.96 2.78 0 5 2.28 5 5.15 0 4.5-4.22 8.25-7.92 11.38-.25.21-.56.32-.88.32z" />
+                    </svg>
+                </button>
+                <div class="appreciation-counter" aria-live="polite">
+                    <span id="appreciation-count" class="appreciation-count-num">0</span>
+                    <span id="appreciation-count-label" class="appreciation-count-label">LIKES</span>
+                </div>
+            </aside>
+        </section>
+        <div class="outro-corner-bottom-left">UNTIL THE NEXT CREATION.</div>
+        <div class="outro-corner-bottom-right">KEEP EXPLORING.</div>
+    </section>
+
+    <style>
+        .black-outro {
+            height: auto;
+            min-height: 100vh;
+            padding-bottom: 64px;
+        }
+
+        .outro-corner-bottom-left,
+        .outro-corner-bottom-right {
+            position: absolute;
+            bottom: clamp(0.6rem, 1.2vw, 1rem);
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(0.62rem, 0.9vw, 0.78rem);
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(226, 232, 240, 0.56);
+            user-select: none;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .outro-corner-bottom-left {
+            left: clamp(0.75rem, 1.5vw, 1.25rem);
+        }
+
+        .outro-corner-bottom-right {
+            right: clamp(0.75rem, 1.5vw, 1.25rem);
+        }
+
+        .particle-sphere-section {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 1440px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 36px;
+            margin: 16px auto 0;
+            padding: 0 24px;
+        }
+
+        .particle-sphere-copy {
+            grid-column: 1;
+            justify-self: end;
+            width: 100%;
+            max-width: 310px;
+            text-align: right;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .particle-sphere-heading {
+            position: relative;
+            font-size: clamp(1rem, 1.35vw, 1.25rem);
+            font-weight: 700;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin: 0 0 14px;
+            padding-bottom: 12px;
+            text-shadow: 0 0 22px rgba(255, 255, 255, 0.35), 0 0 42px rgba(158, 203, 255, 0.16);
+        }
+
+        .particle-sphere-heading::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(270deg, rgba(255, 255, 255, 0.85) 0%, rgba(158, 203, 255, 0.28) 55%, transparent 100%);
+        }
+
+        .particle-sphere-subtext {
+            margin: 0;
+            font-size: clamp(0.95rem, 1.05vw, 1.05rem);
+            font-weight: 300;
+            line-height: 1.65;
+            letter-spacing: 0.03em;
+            color: rgba(255, 255, 255, 0.84);
+            text-shadow: 0 0 18px rgba(255, 255, 255, 0.18);
+        }
+
+        .particle-sphere-canvas {
+            grid-column: 2;
+            display: block;
+            width: min(92vw, 620px);
+            height: clamp(360px, 50vw, 490px);
+            touch-action: pan-y;
+            cursor: default;
+        }
+
+        .sphere-appreciation {
+            grid-column: 3;
+            justify-self: start;
+            width: 100%;
+            max-width: 260px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: transparent;
+            border: none;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .appreciation-heading {
+            margin: 0 0 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.94);
+            text-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
+        }
+
+        .appreciation-subtext {
+            margin: 0 0 24px;
+            font-size: 0.92rem;
+            font-weight: 300;
+            line-height: 1.55;
+            letter-spacing: 0.02em;
+            color: rgba(255, 255, 255, 0.58);
+        }
+
+        .appreciation-like-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            margin: 0;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+        }
+
+        .appreciation-heart-svg {
+            width: 28px;
+            height: 28px;
+            overflow: visible;
+        }
+
+        .appreciation-heart-path {
+            fill: rgba(92, 225, 230, 0.06);
+            stroke: #7db6f0;
+            stroke-width: 1.65;
+            stroke-linejoin: round;
+            transition: fill 0.28s ease, stroke 0.28s ease;
+        }
+
+        .appreciation-like-btn:hover,
+        .appreciation-like-btn:focus-visible {
+            transform: scale(1.13);
+            filter: drop-shadow(0 0 10px rgba(92, 225, 230, 0.55));
+        }
+
+        .appreciation-like-btn:hover .appreciation-heart-path,
+        .appreciation-like-btn:focus-visible .appreciation-heart-path {
+            stroke: #a8dcff;
+        }
+
+        .appreciation-like-btn.is-liked {
+            filter: drop-shadow(0 0 11px rgba(125, 182, 240, 0.48));
+        }
+
+        .appreciation-like-btn.is-liked .appreciation-heart-path {
+            fill: url(#heart-liked-grad);
+            stroke: #b9ebff;
+        }
+
+        .appreciation-like-btn.is-popping {
+            animation: heart-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes heart-pop {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.34); }
+            68% { transform: scale(0.94); }
+            100% { transform: scale(1.06); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .appreciation-like-btn,
+            .appreciation-heart-path {
+                transition: none;
+            }
+            .appreciation-like-btn.is-popping {
+                animation: none;
+            }
+        }
+
+        .appreciation-counter {
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .appreciation-count-num {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .appreciation-count-label {
+            color: rgba(255, 255, 255, 0.64);
+            font-weight: 500;
+        }
+
+        @media (max-width: 1180px) {
+            .particle-sphere-section {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+
+            .particle-sphere-copy {
+                max-width: 620px;
+                text-align: center;
+            }
+
+            .particle-sphere-heading::after {
+                left: 50%;
+                right: auto;
+                transform: translateX(-50%);
+                width: min(260px, 70%);
+                background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+            }
+
+            .sphere-appreciation {
+                max-width: 620px;
+                margin-top: 8px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .black-outro {
+                padding-bottom: 84px;
+            }
+
+            .particle-sphere-section {
+                padding: 0 16px;
+                margin-top: 8px;
+            }
+
+            .particle-sphere-canvas {
+                width: min(94vw, 440px);
+                height: clamp(300px, 78vw, 380px);
+            }
+
+            .outro-corner-bottom-left,
+            .outro-corner-bottom-right {
+                font-size: 0.56rem;
+                letter-spacing: 0.1em;
+            }
+        }
+    </style>
 
     <canvas id="cursor-fog-canvas" class="cursor-fog-canvas" aria-hidden="true"></canvas>
 
-    <script src="water-theme.js?v=3"></script>
-    <script src="script.js?v=43"></script>
+    <script src="water-theme.js?v=5"></script>
+    <script src="script.js?v=47"></script>
+
+    <!-- Breakout / Ping Pong Game Styles -->
+    <style>
+        .breakout-stage {
+            position: relative;
+            top: -40px;
+            z-index: 2;
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto 40px;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 36px;
+        }
+
+        .breakout-quote {
+            grid-column: 1;
+            justify-self: end;
+            width: 100%;
+            max-width: 265px;
+            font-family: 'Great Vibes', cursive;
+            font-weight: 400;
+            font-size: clamp(1.55rem, 1.85vw, 1.95rem);
+            line-height: 1.75;
+            letter-spacing: 0.03em;
+            word-spacing: 0.1em;
+            text-align: right;
+            margin: 0;
+            padding: 0.12em 0.2em 0.22em;
+            background: linear-gradient(180deg, #ffffff 0%, #eef2f7 35%, #c8d0da 70%, #9aa3ae 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.26));
+        }
+
+        .breakout-rules {
+            grid-column: 3;
+            justify-self: start;
+            position: relative;
+            top: -76px; /* 2 cm up */
+            left: 38px; /* 1 cm right */
+            width: 255px;
+            padding: 0;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            text-shadow: 0 0 18px rgba(255, 255, 255, 0.28), 0 0 36px rgba(255, 255, 255, 0.12);
+        }
+
+        .breakout-rules-title {
+            position: relative;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.36em;
+            text-transform: uppercase;
+            color: #ffffff;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            text-shadow: 0 0 22px rgba(255, 255, 255, 0.45), 0 0 42px rgba(255, 255, 255, 0.18);
+        }
+
+        .breakout-rules-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.25) 55%, transparent 100%);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+        }
+
+        .breakout-rules-list {
+            list-style: disc;
+            padding-left: 18px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            font-size: 0.98rem;
+            line-height: 1.55;
+            letter-spacing: 0.03em;
+            font-weight: 300;
+            color: #ffffff;
+        }
+
+        .breakout-rules-list li::marker {
+            color: #ffffff;
+        }
+
+        .breakout-rules-list strong {
+            color: #ffffff;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-shadow: 0 0 14px rgba(255, 255, 255, 0.6);
+        }
+
+        .breakout-canvas-wrap {
+            grid-column: 2;
+            width: 800px;
+            max-width: 100%;
+        }
+
+        .breakout-game {
+            display: block;
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            aspect-ratio: 800 / 320;
+            margin: 0;
+            background: linear-gradient(180deg, #0a0a0f 0%, #050508 100%);
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            touch-action: pan-y;
+        }
+
+        .rules-mobile,
+        .breakout-touch-controls {
+            display: none;
+        }
+
+        .touch-ctrl-btn {
+            appearance: none;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            height: 44px;
+            min-width: 58px;
+            padding: 0 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+        }
+
+        .touch-ctrl-btn:active,
+        .touch-ctrl-btn.is-active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.65);
+            transform: scale(0.96);
+        }
+
+        .touch-ctrl-start {
+            flex: 0 1 138px;
+            font-size: 0.8rem;
+            letter-spacing: 0.22em;
+        }
+
+        .touch-ctrl-start.is-playing {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        @media (hover: none) and (pointer: coarse), (max-width: 900px) {
+            .rules-desktop {
+                display: none;
+            }
+
+            .rules-mobile {
+                display: flex;
+            }
+
+            .breakout-touch-controls {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 14px;
+                margin-top: 14px;
+            }
+        }
+
+        @media (max-width: 1419px) {
+            .breakout-stage {
+                gap: 20px;
+                padding: 0 16px;
+            }
+
+            .breakout-quote {
+                max-width: 225px;
+            }
+
+            .breakout-rules {
+                left: 0;
+            }
+        }
+
+        @media (max-width: 1280px) {
+            .breakout-stage {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 22px;
+                padding: 0 24px;
+            }
+
+            .breakout-quote {
+                max-width: 800px;
+                text-align: center;
+            }
+
+            .breakout-rules {
+                top: 0;
+                left: 0;
+                width: 100%;
+                max-width: 800px;
+            }
+
+            .breakout-canvas-wrap {
+                width: 100%;
+                flex: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .breakout-stage {
+                top: -20px;
+                padding: 0 14px;
+                gap: 18px;
+            }
+
+            .breakout-quote {
+                font-size: 1.35rem;
+                line-height: 1.65;
+            }
+
+            .breakout-rules-title {
+                font-size: 0.85rem;
+                letter-spacing: 0.28em;
+            }
+
+            .breakout-rules-list {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+
+    <script>
+        /* ========================================================================
+           PING PONG / BREAKOUT GAME
+           ======================================================================== */
+        (function () {
+            const canvas = document.getElementById('breakout-game');
+            const ctx = canvas.getContext('2d');
+
+            let width = 800, height = 320;
+            let paddle, ball, blocks = [];
+            let rightPressed = false, leftPressed = false;
+            let gameState = 'waiting';
+            const ballSpeed = 210;        // pixels per second (frame-rate independent)
+            let paddleVx = 0;
+            const paddleAccel = 1800;     // pixels per second^2
+            const paddleMaxSpeed = 280;   // pixels per second
+            const paddleDamping = 9;      // exponential friction rate
+            let rafId = null;
+            let lastTime = 0;
+            let isCanvasVisible = false;
+
+            const PADDLE_HEIGHT = 14;
+            const PADDLE_WIDTH = 100;
+            const BALL_RADIUS = 7;
+            const BLOCK_ROW_COUNT = 6;
+            const BLOCK_COL_COUNT = 20;
+            const BLOCK_WIDTH = 32;
+            const BLOCK_HEIGHT = 18;
+            const BLOCK_PADDING = 6;
+            const BLOCK_OFFSET_TOP = 20;
+            const BLOCK_OFFSET_LEFT = 23;
+
+            function resize() {
+                width = 800;
+                height = 320;
+                canvas.width = width;
+                canvas.height = height;
+                if (paddle) {
+                    paddle.x = Math.max(0, Math.min(width - paddle.w, paddle.x));
+                    draw();
+                }
+            }
+            window.addEventListener('resize', resize, { passive: true });
+            resize();
+
+            function initBlocks() {
+                blocks = [];
+                for (let r = 0; r < BLOCK_ROW_COUNT; r++) {
+                    blocks[r] = [];
+                    for (let c = 0; c < BLOCK_COL_COUNT; c++) {
+                        blocks[r][c] = {
+                            x: 0,
+                            y: 0,
+                            status: Math.random() < 0.75 ? 1 : 0 // 75% chance block exists
+                        };
+                    }
+                }
+            }
+
+            function syncTouchStartBtn() {
+                const startBtn = document.getElementById('breakout-start-btn');
+                if (!startBtn) return;
+                if (gameState === 'winner') {
+                    startBtn.textContent = 'AGAIN';
+                    startBtn.classList.remove('is-playing');
+                } else if (gameState === 'playing') {
+                    startBtn.textContent = 'PLAYING';
+                    startBtn.classList.add('is-playing');
+                } else {
+                    startBtn.textContent = 'START';
+                    startBtn.classList.remove('is-playing');
+                }
+            }
+
+            function launchBall() {
+                if (gameState !== 'waiting') return;
+                const launchAngle = (Math.random() - 0.5) * (Math.PI / 3);
+                ball.dx = Math.sin(launchAngle) * ballSpeed;
+                ball.dy = -Math.cos(launchAngle) * ballSpeed;
+                gameState = 'playing';
+                syncTouchStartBtn();
+                startLoop();
+            }
+
+            function initGame() {
+                paddle = {
+                    x: width / 2 - PADDLE_WIDTH / 2,
+                    y: canvas.height - PADDLE_HEIGHT - 10,
+                    w: PADDLE_WIDTH,
+                    h: PADDLE_HEIGHT
+                };
+                paddleVx = 0;
+                ball = {
+                    x: paddle.x + paddle.w / 2,
+                    y: canvas.height - PADDLE_HEIGHT - BALL_RADIUS - 5,
+                    r: BALL_RADIUS,
+                    dx: 0,
+                    dy: -ballSpeed
+                };
+                initBlocks();
+                gameState = 'waiting';
+                syncTouchStartBtn();
+                draw();
+                if (isCanvasVisible) startLoop();
+            }
+
+            function drawBall() {
+                const { x, y, r } = ball;
+                const lightX = x - r * 0.34;
+                const lightY = y - r * 0.36;
+
+                ctx.save();
+
+                // 3D sphere shading with off-center key light, shadow terminator, and subtle bounce rim (zero background glow)
+                const sphereGrad = ctx.createRadialGradient(lightX, lightY, r * 0.08, x, y, r);
+                sphereGrad.addColorStop(0.0, '#f4fff9');
+                sphereGrad.addColorStop(0.24, '#5cffb8');
+                sphereGrad.addColorStop(0.62, '#00d977');
+                sphereGrad.addColorStop(0.88, '#045c36');
+                sphereGrad.addColorStop(1.0, '#0c8f56');
+
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fillStyle = sphereGrad;
+                ctx.fill();
+
+                // Crisp upper-left specular glint clipped strictly inside the ball
+                ctx.save();
+                ctx.clip();
+                ctx.beginPath();
+                ctx.ellipse(x - r * 0.33, y - r * 0.35, r * 0.26, r * 0.14, -0.65, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+                ctx.fill();
+                ctx.restore();
+
+                // Subtle hairline edge for clean silhouette definition
+                ctx.beginPath();
+                ctx.arc(x, y, r - 0.4, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(210, 255, 236, 0.42)';
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            function traceCapsulePath(x, y, w, h, r) {
+                const rad = Math.min(r, w / 2, h / 2);
+                ctx.beginPath();
+                ctx.moveTo(x + rad, y);
+                ctx.lineTo(x + w - rad, y);
+                ctx.arcTo(x + w, y, x + w, y + rad, rad);
+                ctx.lineTo(x + w, y + h - rad);
+                ctx.arcTo(x + w, y + h, x + w - rad, y + h, rad);
+                ctx.lineTo(x + rad, y + h);
+                ctx.arcTo(x, y + h, x, y + h - rad, rad);
+                ctx.lineTo(x, y + rad);
+                ctx.arcTo(x, y, x + rad, y, rad);
+                ctx.closePath();
+            }
+
+            function drawPaddle() {
+                const { x, y, w, h } = paddle;
+                const cx = x + w * 0.5;
+                const cy = y + h * 0.5;
+                const radius = h * 0.5;
+
+                ctx.save();
+
+                // Sculpted 3D white capsule body
+                traceCapsulePath(x, y, w, h, radius);
+                const bodyGrad = ctx.createLinearGradient(x, y, x, y + h);
+                bodyGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.98)');
+                bodyGrad.addColorStop(0.36, 'rgba(255, 255, 255, 0.82)');
+                bodyGrad.addColorStop(0.76, 'rgba(255, 255, 255, 0.44)');
+                bodyGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.68)');
+                ctx.fillStyle = bodyGrad;
+                ctx.fill();
+
+                // Clip interior for specular sheen and precision detailing
+                ctx.save();
+                traceCapsulePath(x, y, w, h, radius);
+                ctx.clip();
+
+                // Horizontal center specular highlight (shifts subtly with velocity)
+                const sheenShift = (paddleVx / paddleMaxSpeed) * 10;
+                const sheenGrad = ctx.createLinearGradient(x, cy, x + w, cy);
+                sheenGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0)');
+                sheenGrad.addColorStop(Math.max(0.2, Math.min(0.8, 0.5 + sheenShift / w)), 'rgba(255, 255, 255, 0.42)');
+                sheenGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = sheenGrad;
+                ctx.fillRect(x, y, w, h);
+
+                // Upper bevel razor highlight
+                ctx.beginPath();
+                ctx.moveTo(x + radius, y + 1.2);
+                ctx.lineTo(x + w - radius, y + 1.2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+
+                // Center precision core bar (pure white)
+                const coreW = Math.min(34, w * 0.34);
+                const coreH = 2.4;
+                traceCapsulePath(cx - coreW * 0.5, cy - coreH * 0.5, coreW, coreH, coreH * 0.5);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+
+                // Subtle wing accent ticks
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+                ctx.fillRect(x + 14, cy - 1, 8, 2);
+                ctx.fillRect(x + w - 22, cy - 1, 8, 2);
+
+                ctx.restore();
+
+                // Crisp outer white rim stroke
+                traceCapsulePath(x + 0.5, y + 0.5, w - 1, h - 1, radius);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+                ctx.lineWidth = 1.25;
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            function drawBlocks() {
+                ctx.save();
+                for (let r = 0; r < BLOCK_ROW_COUNT; r++) {
+                    const blockY = r * (BLOCK_HEIGHT + BLOCK_PADDING) + BLOCK_OFFSET_TOP;
+                    const rowTone = 1.0 - r * 0.065;
+
+                    // Vertical 3D metallic-white shading shared across the row
+                    const faceGrad = ctx.createLinearGradient(0, blockY, 0, blockY + BLOCK_HEIGHT);
+                    faceGrad.addColorStop(0.0, `rgba(255, 255, 255, ${(0.96 * rowTone).toFixed(3)})`);
+                    faceGrad.addColorStop(0.45, `rgba(255, 255, 255, ${(0.76 * rowTone).toFixed(3)})`);
+                    faceGrad.addColorStop(1.0, `rgba(255, 255, 255, ${(0.38 * rowTone).toFixed(3)})`);
+
+                    for (let c = 0; c < BLOCK_COL_COUNT; c++) {
+                        if (blocks[r][c].status === 1) {
+                            const blockX = c * (BLOCK_WIDTH + BLOCK_PADDING) + BLOCK_OFFSET_LEFT;
+                            blocks[r][c].x = blockX;
+                            blocks[r][c].y = blockY;
+
+                            // Rounded machined tile body (no outer glow)
+                            traceCapsulePath(blockX, blockY, BLOCK_WIDTH, BLOCK_HEIGHT, 4);
+                            ctx.fillStyle = faceGrad;
+                            ctx.fill();
+
+                            // Crisp upper specular bevel
+                            ctx.beginPath();
+                            ctx.moveTo(blockX + 4, blockY + 1.2);
+                            ctx.lineTo(blockX + BLOCK_WIDTH - 4, blockY + 1.2);
+                            ctx.strokeStyle = `rgba(255, 255, 255, ${(0.95 * rowTone).toFixed(3)})`;
+                            ctx.lineWidth = 1.1;
+                            ctx.stroke();
+
+                            // Subtle lower inset bevel for tactile 3D relief
+                            ctx.beginPath();
+                            ctx.moveTo(blockX + 4, blockY + BLOCK_HEIGHT - 1.2);
+                            ctx.lineTo(blockX + BLOCK_WIDTH - 4, blockY + BLOCK_HEIGHT - 1.2);
+                            ctx.strokeStyle = 'rgba(0, 0, 0, 0.36)';
+                            ctx.lineWidth = 1.0;
+                            ctx.stroke();
+
+                            // Clean hairline edge
+                            traceCapsulePath(blockX + 0.5, blockY + 0.5, BLOCK_WIDTH - 1, BLOCK_HEIGHT - 1, 3.5);
+                            ctx.strokeStyle = `rgba(255, 255, 255, ${(0.48 * rowTone).toFixed(3)})`;
+                            ctx.lineWidth = 0.85;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                ctx.restore();
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                drawBlocks();
+                drawPaddle();
+                drawBall();
+
+                if (gameState === 'winner') {
+                    ctx.fillStyle = '#00ff88';
+                    ctx.font = 'bold 48px Outfit, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.shadowColor = 'rgba(0, 255, 136, 0.8)';
+                    ctx.shadowBlur = 20;
+                    ctx.fillText('WINNER', width / 2, height / 2);
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            function step(dt) {
+                // Smooth frame-rate independent paddle movement with friction
+                if (rightPressed) {
+                    paddleVx += paddleAccel * dt;
+                }
+                if (leftPressed) {
+                    paddleVx -= paddleAccel * dt;
+                }
+                if (!rightPressed && !leftPressed) {
+                    paddleVx *= Math.exp(-paddleDamping * dt);
+                } else {
+                    paddleVx = Math.max(-paddleMaxSpeed, Math.min(paddleMaxSpeed, paddleVx));
+                }
+                if (Math.abs(paddleVx) < 1) paddleVx = 0;
+                paddle.x += paddleVx * dt;
+
+                if (paddle.x < 0) {
+                    paddle.x = 0;
+                    paddleVx = 0;
+                }
+                if (paddle.x + paddle.w > width) {
+                    paddle.x = width - paddle.w;
+                    paddleVx = 0;
+                }
+
+                if (gameState === 'waiting') {
+                    ball.x = paddle.x + paddle.w / 2;
+                    ball.y = canvas.height - PADDLE_HEIGHT - BALL_RADIUS - 5;
+                    draw();
+                    return;
+                }
+
+                if (gameState !== 'playing') return;
+
+                const stepX = ball.dx * dt;
+                const stepY = ball.dy * dt;
+                ball.x += stepX;
+                ball.y += stepY;
+
+                if (ball.x > width - ball.r) {
+                    ball.dx = -Math.abs(ball.dx);
+                    ball.x = width - ball.r;
+                }
+                if (ball.x < ball.r) {
+                    ball.dx = Math.abs(ball.dx);
+                    ball.x = ball.r;
+                }
+
+                if (ball.y < ball.r) {
+                    ball.dy = Math.abs(ball.dy);
+                    ball.y = ball.r;
+                }
+
+                if (ball.dy > 0 &&
+                    ball.y >= paddle.y - ball.r &&
+                    ball.y <= paddle.y + paddle.h &&
+                    ball.x >= paddle.x - ball.r &&
+                    ball.x <= paddle.x + paddle.w + ball.r) {
+                    const hitPos = Math.max(-1, Math.min(1, (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2)));
+                    const maxAngle = Math.PI / 3;
+                    const angle = hitPos * maxAngle;
+                    const speed = Math.sqrt(ball.dx * ball.dx + ball.dy * ball.dy);
+                    ball.dx = Math.sin(angle) * speed;
+                    ball.dy = -Math.abs(Math.cos(angle) * speed);
+                    ball.y = paddle.y - ball.r;
+                }
+
+                let blockDestroyed = false;
+                for (let r = 0; r < BLOCK_ROW_COUNT; r++) {
+                    for (let c = 0; c < BLOCK_COL_COUNT; c++) {
+                        const b = blocks[r][c];
+                        if (b.status === 1) {
+                            if (ball.x > b.x - ball.r && ball.x < b.x + BLOCK_WIDTH + ball.r &&
+                                ball.y > b.y - ball.r && ball.y < b.y + BLOCK_HEIGHT + ball.r) {
+                                const prevX = ball.x - stepX;
+                                const prevY = ball.y - stepY;
+                                const centerX = b.x + BLOCK_WIDTH / 2;
+                                const centerY = b.y + BLOCK_HEIGHT / 2;
+
+                                const dx = Math.abs(prevX - centerX);
+                                const dy = Math.abs(prevY - centerY);
+
+                                if (dx > dy) {
+                                    ball.dx = -ball.dx;
+                                } else {
+                                    ball.dy = -ball.dy;
+                                }
+
+                                b.status = 0;
+                                blockDestroyed = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (blockDestroyed) break;
+                }
+
+                let allDestroyed = true;
+                for (let r = 0; r < BLOCK_ROW_COUNT; r++) {
+                    for (let c = 0; c < BLOCK_COL_COUNT; c++) {
+                        if (blocks[r][c].status === 1) {
+                            allDestroyed = false;
+                            break;
+                        }
+                    }
+                    if (!allDestroyed) break;
+                }
+
+                if (allDestroyed) {
+                    gameState = 'winner';
+                    syncTouchStartBtn();
+                    draw();
+                    stopLoop();
+                    return;
+                }
+
+                if (ball.y > height - ball.r) {
+                    resetBall();
+                    return;
+                }
+
+                draw();
+            }
+
+            function loop(now) {
+                rafId = null;
+                if (!isCanvasVisible || gameState === 'winner') return;
+                const dt = lastTime ? Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)) : 1 / 60;
+                lastTime = now;
+                step(dt);
+                // Keep looping only while playing or paddle is actively moving
+                if (isCanvasVisible && (gameState === 'playing' || rightPressed || leftPressed || paddleVx !== 0)) {
+                    rafId = requestAnimationFrame(loop);
+                } else {
+                    lastTime = 0;
+                }
+            }
+
+            function startLoop() {
+                if (rafId === null && isCanvasVisible && gameState !== 'winner') {
+                    lastTime = 0;
+                    rafId = requestAnimationFrame(loop);
+                }
+            }
+
+            function stopLoop() {
+                if (rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+                lastTime = 0;
+            }
+
+            function resetBall() {
+                ball.x = paddle.x + paddle.w / 2;
+                ball.y = canvas.height - PADDLE_HEIGHT - BALL_RADIUS - 5;
+                ball.dx = 0;
+                ball.dy = -ballSpeed;
+                paddleVx = 0;
+                gameState = 'waiting';
+                syncTouchStartBtn();
+                initBlocks(); // Reset all blocks when ball misses
+                draw();
+            }
+
+            document.addEventListener('keydown', function (e) {
+                if (!isCanvasVisible) return;
+                if (e.key === 'd' || e.key === 'D') {
+                    rightPressed = true;
+                    startLoop();
+                }
+                if (e.key === 'a' || e.key === 'A') {
+                    leftPressed = true;
+                    startLoop();
+                }
+                if (gameState === 'waiting' && (e.key === 's' || e.key === 'S')) {
+                    launchBall();
+                }
+                if (gameState === 'winner') {
+                    initGame();
+                }
+            });
+
+            document.addEventListener('keyup', function (e) {
+                if (e.key === 'd' || e.key === 'D') rightPressed = false;
+                if (e.key === 'a' || e.key === 'A') leftPressed = false;
+            });
+
+            // Mobile/touch on-screen button controls (Left / Start / Right)
+            const leftBtn = document.getElementById('breakout-left-btn');
+            const rightBtn = document.getElementById('breakout-right-btn');
+            const startBtn = document.getElementById('breakout-start-btn');
+
+            function bindHoldButton(btn, onChange) {
+                if (!btn) return;
+                const press = (e) => {
+                    e.preventDefault();
+                    if (e.button !== undefined && e.button !== 0) return;
+                    if (btn.hasPointerCapture && !btn.hasPointerCapture(e.pointerId)) {
+                        btn.setPointerCapture(e.pointerId);
+                    }
+                    btn.classList.add('is-active');
+                    onChange(true);
+                    startLoop();
+                };
+                const release = () => {
+                    btn.classList.remove('is-active');
+                    onChange(false);
+                };
+                btn.addEventListener('pointerdown', press);
+                btn.addEventListener('pointerup', release);
+                btn.addEventListener('pointercancel', release);
+                btn.addEventListener('lostpointercapture', release);
+                btn.addEventListener('contextmenu', (e) => e.preventDefault());
+            }
+
+            bindHoldButton(leftBtn, (pressed) => { leftPressed = pressed; });
+            bindHoldButton(rightBtn, (pressed) => { rightPressed = pressed; });
+
+            window.addEventListener('blur', () => {
+                leftPressed = false;
+                rightPressed = false;
+                leftBtn?.classList.remove('is-active');
+                rightBtn?.classList.remove('is-active');
+            });
+
+            if (startBtn) {
+                startBtn.addEventListener('click', () => {
+                    if (gameState === 'winner') initGame();
+                    else launchBall();
+                });
+            }
+
+            // Touch support on canvas: drag horizontally to slide paddle, clean tap to launch/restart
+            let touchStartX = 0, touchStartY = 0, touchMoved = false;
+            function movePaddleToTouch(clientX) {
+                const rect = canvas.getBoundingClientRect();
+                if (!rect.width || !paddle) return;
+                const logicalX = ((clientX - rect.left) / rect.width) * width;
+                paddle.x = Math.max(0, Math.min(width - paddle.w, logicalX - paddle.w / 2));
+                paddleVx = 0;
+                if (gameState === 'waiting') {
+                    ball.x = paddle.x + paddle.w / 2;
+                    ball.y = canvas.height - PADDLE_HEIGHT - BALL_RADIUS - 5;
+                }
+                draw();
+            }
+
+            canvas.addEventListener('pointerdown', function (e) {
+                if (e.pointerType !== 'touch') return;
+                touchStartX = e.clientX;
+                touchStartY = e.clientY;
+                touchMoved = false;
+            }, { passive: true });
+
+            canvas.addEventListener('pointermove', function (e) {
+                if (e.pointerType !== 'touch') return;
+                const dx = Math.abs(e.clientX - touchStartX);
+                const dy = Math.abs(e.clientY - touchStartY);
+                if (dx > 6 || dy > 6) touchMoved = true;
+                if (dx >= dy && dx > 4) {
+                    movePaddleToTouch(e.clientX);
+                }
+            }, { passive: true });
+
+            canvas.addEventListener('pointerup', function (e) {
+                if (e.pointerType !== 'touch' || touchMoved) return;
+                if (gameState === 'winner') {
+                    initGame();
+                } else if (gameState === 'waiting') {
+                    launchBall();
+                }
+            }, { passive: true });
+
+            // Pause rendering and reset active play when scrolled out of view
+            function handleVisibility(visible) {
+                isCanvasVisible = visible;
+                if (!visible) {
+                    rightPressed = false;
+                    leftPressed = false;
+                    stopLoop();
+                    if (gameState === 'playing') {
+                        resetBall();
+                    }
+                } else {
+                    draw();
+                    if (gameState === 'playing') {
+                        startLoop();
+                    }
+                }
+            }
+
+            if (typeof IntersectionObserver !== 'undefined') {
+                const observer = new IntersectionObserver((entries) => {
+                    for (let i = 0; i < entries.length; i++) {
+                        handleVisibility(entries[i].isIntersecting);
+                    }
+                }, { threshold: 0 });
+                observer.observe(canvas);
+            } else {
+                function checkCanvasVisible() {
+                    const rect = canvas.getBoundingClientRect();
+                    handleVisibility(rect.bottom >= 0 && rect.top <= window.innerHeight);
+                }
+                window.addEventListener('scroll', checkCanvasVisible, { passive: true });
+                checkCanvasVisible();
+            }
+
+            initGame();
+        })();
+    </script>
+    <script type="module" src="assets/js/particle-sphere.js?v=9"></script>
+    <script src="assets/js/appreciation-like.js?v=1"></script>
 </body>
 </html>

@@ -55,6 +55,35 @@
             pointer-events: none;
             transition: opacity 1.6s ease;   /* slow fade before disappearing */
         }
+        /* Glass hint bar, top center — removed together with the Break button + stars */
+        .hint-bar {
+            position: fixed;
+            top: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            padding: 0.55rem 1.4rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.85);
+            white-space: nowrap;
+            pointer-events: none;
+            animation: hint-pulse 3s ease-in-out infinite;
+        }
+        @keyframes hint-pulse {
+            0%, 100% { box-shadow: 0 8px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.25), 0 0 10px rgba(192,192,192,0.12); }
+            50%      { box-shadow: 0 8px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.25), 0 0 22px rgba(255,255,255,0.3); }
+        }
         /* Home page shown behind the puzzle pieces */
         .bg-home {
             position: fixed;
@@ -867,7 +896,7 @@
             font-size: clamp(14px, 1.8vw, 18px);
             line-height: 1;
             color: rgba(255, 255, 255, 0.8);
-            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            transition: color 0.4s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.4s ease;
         }
         .star-card .card-close::before {
             content: '';
@@ -879,7 +908,7 @@
             transform: translate(-50%, -50%);
             border-radius: 50%;
             border: 1px solid rgba(192, 192, 192, 0.25);
-            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            transition: border-color 0.4s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
         }
         .star-card .card-close:hover { color: #ffffff; }
         .star-card .card-close:hover::before {
@@ -891,31 +920,41 @@
            (overrides the JS-computed inline position via !important) */
         @media (max-width: 640px) {
             .about-card, .interests-card {
-                width: calc(90vw - 2cm);
+                width: min(calc(100vw - 32px), 480px) !important;
                 height: auto;
                 min-height: 52vh;
+                max-height: calc(100vh - 40px);
+                overflow-y: auto;
                 top: 20px !important;
-                left: 20px !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
                 padding: clamp(1.5rem, 4vw, 2rem);
             }
             .games-card, .creative-card, .philosophy-card {
-                width: calc(90vw - 2cm);
+                width: min(calc(100vw - 32px), 480px) !important;
                 min-height: 0;               /* compact cards: no forced tall height */
+                max-height: calc(100vh - 40px);
+                overflow-y: auto;
                 top: 20px !important;
-                left: 20px !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
                 padding: clamp(1.2rem, 4vw, 1.6rem);
             }
             .creative-duo { grid-template-columns: 1fr; }
             .stack-card {
-                width: calc(90vw - 2cm);
+                width: min(calc(100vw - 32px), 480px) !important;
+                max-height: calc(100vh - 40px);
+                overflow-y: auto;
                 top: 20px !important;
-                left: 20px !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
             }
             .mini-card {
-                width: calc(90vw - 2cm);
+                width: min(calc(100vw - 32px), 420px) !important;
                 min-height: 0;
                 top: 20px !important;
-                left: 20px !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
             }
             .star-card .card-text {
                 text-align: left;
@@ -953,6 +992,7 @@
 </head>
 <body>
     <iframe class="bg-home" id="bg-home" title="Home page background"></iframe>
+    <div class="hint-bar" id="hint-bar">✦&ensp;Explore the stars to know about me&ensp;✦</div>
     <span class="star" aria-hidden="true"></span>
     <!-- 5 more stars scattered across the other quarters (inline positions) -->
     <span class="star" style="left:12%; top:62%; width:4px; height:4px; animation-delay:0.7s; animation-duration:2.6s;" aria-hidden="true"></span>
@@ -1313,8 +1353,10 @@
                 if (started) return;        // ignore rapid repeat clicks (mouse or Enter key)
                 started = true;
                 btn.disabled = true;        // belt-and-braces: no further click events at all
-                // Button and stars DISAPPEAR instantly (no fade)
+                // Button, hint bar and stars DISAPPEAR instantly (no fade)
                 document.querySelectorAll('.star').forEach((s) => s.remove());
+                const hint = document.getElementById('hint-bar');
+                if (hint) hint.remove();
                 btn.remove();
                 // URL becomes the home page (no hash) while the pieces fall (no reload).
                 // The sync loop below adds #work/#contact/etc. only when the user
@@ -1359,6 +1401,13 @@
                 btn.style.opacity = '0';
                 btn.style.pointerEvents = 'none';
                 setTimeout(() => { btn.style.visibility = 'hidden'; }, 420);
+                // the top hint bar fades out together with the Break button
+                const hint = document.getElementById('hint-bar');
+                if (hint) {
+                    hint.style.transition = 'opacity 0.4s ease';
+                    hint.style.opacity = '0';
+                    setTimeout(() => { hint.style.visibility = 'hidden'; }, 420);
+                }
             }
             function showBreak() {
                 btn.style.visibility = 'visible';
@@ -1366,6 +1415,12 @@
                     btn.style.opacity = '1';
                     btn.style.pointerEvents = 'auto';
                 });
+                // and the hint bar comes back when the card is closed
+                const hint = document.getElementById('hint-bar');
+                if (hint) {
+                    hint.style.visibility = 'visible';
+                    requestAnimationFrame(() => { hint.style.opacity = '1'; });
+                }
             }
             function openCard(cardEl, sx, sy, cw, ch) {
                 const leftHalf = sx < window.innerWidth / 2;
@@ -1415,18 +1470,32 @@
             // Gentle glass reflection following the mouse on every card;
             // the games card also gets a very subtle background parallax
             [aboutCard, interestsCard, stackCard, gamesCard, creativeCard, philosophyCard, miniCard].forEach((cardEl) => {
+                let glareRaf = null;
+                let lastX = 0;
+                let lastY = 0;
                 cardEl.addEventListener('mousemove', (e) => {
-                    const r = cardEl.getBoundingClientRect();
-                    const mx = ((e.clientX - r.left) / r.width) * 100;
-                    const my = ((e.clientY - r.top) / r.height) * 100;
-                    cardEl.style.setProperty('--mx', mx.toFixed(1) + '%');
-                    cardEl.style.setProperty('--my', my.toFixed(1) + '%');
-                    if (cardEl === gamesCard) {
-                        cardEl.style.setProperty('--bx', (((50 - mx) / 50) * 10).toFixed(1) + 'px');
-                        cardEl.style.setProperty('--by', (((50 - my) / 50) * 6).toFixed(1) + 'px');
-                    }
-                });
+                    lastX = e.clientX;
+                    lastY = e.clientY;
+                    if (glareRaf !== null) return;
+                    glareRaf = requestAnimationFrame(() => {
+                        glareRaf = null;
+                        const r = cardEl.getBoundingClientRect();
+                        if (r.width <= 0 || r.height <= 0) return;
+                        const mx = ((lastX - r.left) / r.width) * 100;
+                        const my = ((lastY - r.top) / r.height) * 100;
+                        cardEl.style.setProperty('--mx', mx.toFixed(1) + '%');
+                        cardEl.style.setProperty('--my', my.toFixed(1) + '%');
+                        if (cardEl === gamesCard) {
+                            cardEl.style.setProperty('--bx', (((50 - mx) / 50) * 10).toFixed(1) + 'px');
+                            cardEl.style.setProperty('--by', (((50 - my) / 50) * 6).toFixed(1) + 'px');
+                        }
+                    });
+                }, { passive: true });
                 cardEl.addEventListener('mouseleave', () => {
+                    if (glareRaf !== null) {
+                        cancelAnimationFrame(glareRaf);
+                        glareRaf = null;
+                    }
                     cardEl.style.setProperty('--mx', '50%');
                     cardEl.style.setProperty('--my', '50%');
                     if (cardEl === gamesCard) {

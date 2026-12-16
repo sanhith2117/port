@@ -9,7 +9,7 @@
 </head>
 <body>
     <header class="header">
-        <a href="index.html" class="back-btn">← Back to Projects</a>
+        <a href="index.html#quizforge-card" class="back-btn">← Back to Projects</a>
     </header>
 
     <main class="project-container">
@@ -20,7 +20,7 @@
         
         <div class="feature-block">
             <div class="feature-image">
-                <img src="assets/SignupAI.png" alt="QuizForge AI Signup Page">
+                <img src="assets/SignupAI.png" alt="QuizForge AI Signup Page" decoding="async">
             </div>
             <div class="feature-text">
                 <h2>User Authentication</h2>
@@ -30,7 +30,7 @@
 
         <div class="feature-block reverse">
             <div class="feature-image">
-                <img src="assets/loginAI.png" alt="QuizForge AI Login Page">
+                <img src="assets/loginAI.png" alt="QuizForge AI Login Page" decoding="async">
             </div>
             <div class="feature-text">
                 <h2>Account Login</h2>
@@ -40,7 +40,7 @@
 
         <div class="feature-block">
             <div class="feature-image">
-                <img src="assets/dashboardAI.png" alt="QuizForge AI Dashboard Page">
+                <img src="assets/dashboardAI.png" alt="QuizForge AI Dashboard Page" loading="lazy" decoding="async">
             </div>
             <div class="feature-text">
                 <h2>Quiz Generation Dashboard</h2>
@@ -50,7 +50,7 @@
 
         <div class="feature-block reverse">
             <div class="feature-image">
-                <img src="assets/quiz0.png" alt="QuizForge AI Interactive Quiz Page">
+                <img src="assets/quiz0.png" alt="QuizForge AI Interactive Quiz Page" loading="lazy" decoding="async">
             </div>
             <div class="feature-text">
                 <h2>Interactive Quiz Interface</h2>
@@ -60,7 +60,7 @@
 
         <div class="feature-block">
             <div class="feature-image">
-                <img src="assets/quiz1.png" alt="QuizForge AI Quiz Result Page">
+                <img src="assets/quiz1.png" alt="QuizForge AI Quiz Result Page" loading="lazy" decoding="async">
             </div>
             <div class="feature-text">
                 <h2>Quiz Result and Review</h2>
@@ -70,7 +70,7 @@
 
         <div class="feature-block reverse">
             <div class="feature-image">
-                <img src="assets/dashAI.png" alt="QuizForge AI Personalized Dashboard">
+                <img src="assets/dashAI.png" alt="QuizForge AI Personalized Dashboard" loading="lazy" decoding="async">
             </div>
             <div class="feature-text">
                 <h2>Personalized Dashboard</h2>
@@ -80,7 +80,7 @@
 
         <div class="feature-block">
             <div class="feature-image">
-                <img src="assets/analysisAI.png" alt="QuizForge AI Quiz Analysis">
+                <img src="assets/analysisAI.png" alt="QuizForge AI Quiz Analysis" loading="lazy" decoding="async">
             </div>
             <div class="feature-text">
                 <h2>Quiz Analysis</h2>
@@ -98,13 +98,17 @@
     <script src="particles.js"></script>
     <script>
         const backToTopBtn = document.getElementById("backToTopBtn");
-        window.onscroll = function() {
-            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
-                backToTopBtn.classList.add("show");
-            } else {
-                backToTopBtn.classList.remove("show");
+        let scrollTicking = false;
+        window.addEventListener("scroll", function() {
+            if (!scrollTicking) {
+                scrollTicking = true;
+                requestAnimationFrame(function() {
+                    scrollTicking = false;
+                    const scrolled = document.body.scrollTop > 300 || document.documentElement.scrollTop > 300;
+                    backToTopBtn.classList.toggle("show", scrolled);
+                });
             }
-        };
+        }, { passive: true });
         backToTopBtn.addEventListener("click", function() {
             window.scrollTo({
                 top: 0,

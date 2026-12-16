@@ -23,12 +23,12 @@ const mouse = {
 window.addEventListener('resize', () => {
     width = canvas.width = window.innerWidth;
     height = canvas.height = window.innerHeight;
-});
+}, { passive: true });
 
 window.addEventListener('mousemove', (e) => {
     mouse.targetX = e.clientX;
     mouse.targetY = e.clientY;
-});
+}, { passive: true });
 
 const particles = [];
 const particleCount = 200;
@@ -73,16 +73,24 @@ for (let i = 0; i < particleCount; i++) {
 
 let ry = 0;
 let rx = 0;
+let lastTime = 0;
+let particleRafId = null;
 
-function animate() {
+function animate(now) {
+    particleRafId = null;
+    if (document.hidden) return;
+
+    const dt = lastTime ? Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)) : 1 / 60;
+    lastTime = now;
+    const dt60 = dt * 60;
+
     ctx.clearRect(0, 0, width, height);
-    
-    // Smoothly ease the current mouse position towards the target position
-    // Lower multiplier heavily increases the sluggish 'drag' effect
-    mouse.x += (mouse.targetX - mouse.x) * 0.015;
-    mouse.y += (mouse.targetY - mouse.y) * 0.015;
 
-    // Map the tilt of the cloud directly to the smoothed mouse position
+    // Frame-rate independent smooth mouse easing
+    const mouseEase = 1 - Math.pow(1 - 0.015, dt60);
+    mouse.x += (mouse.targetX - mouse.x) * mouseEase;
+    mouse.y += (mouse.targetY - mouse.y) * mouseEase;
+
     ry = (mouse.x - width / 2) * 0.001;
     rx = (mouse.y - height / 2) * 0.001;
 
@@ -91,65 +99,73 @@ function animate() {
     const cosY = Math.cos(ry);
     const sinY = Math.sin(ry);
 
-    let time = Date.now() * 0.002;
+    const time = now * 0.002;
 
-    particles.forEach((p, index) => {
-        // Add a tiny, unique sine-wave bounce so they never completely freeze
-        let wobbleX = Math.sin(time + index * 0.1) * 5;
-        let wobbleY = Math.cos(time + index * 0.1) * 5;
-        let wobbleZ = Math.sin(time + index * 0.2) * 5;
+    for (let index = 0; index < particles.length; index++) {
+        const p = particles[index];
+        const wobbleX = Math.sin(time + index * 0.1) * 5;
+        const wobbleY = Math.cos(time + index * 0.1) * 5;
+        const wobbleZ = Math.sin(time + index * 0.2) * 5;
 
-        // Rotate the particle's wobbling target offset in 3D space
-        let x1 = (p.targetX + wobbleX) * cosY - (p.targetZ + wobbleZ) * sinY;
-        let z1 = (p.targetZ + wobbleZ) * cosY + (p.targetX + wobbleX) * sinY;
-        
-        let y2 = (p.targetY + wobbleY) * cosX - z1 * sinX;
-        let z2 = z1 * cosX + (p.targetY + wobbleY) * sinX;
+        const x1 = (p.targetX + wobbleX) * cosY - (p.targetZ + wobbleZ) * sinY;
+        const z1 = (p.targetZ + wobbleZ) * cosY + (p.targetX + wobbleX) * sinY;
 
-        // The absolute target point on screen for this specific particle
-        let globalTargetX = mouse.x + x1;
-        let globalTargetY = mouse.y + y2;
-        let globalTargetZ = z2;
+        const y2 = (p.targetY + wobbleY) * cosX - z1 * sinX;
+        const z2 = z1 * cosX + (p.targetY + wobbleY) * sinX;
 
-        // Apply independent spring physics to pull the particle towards its target
-        // This makes the entire cloud stretch and bounce organically without holding a strict shape!
-        let dx = globalTargetX - p.x;
-        let dy = globalTargetY - p.y;
-        let dz = globalTargetZ - p.z;
-        
-        p.vx += dx * p.spring;
-        p.vy += dy * p.spring;
-        p.vz += dz * p.spring;
-        
-        p.vx *= p.friction;
-        p.vy *= p.friction;
-        p.vz *= p.friction;
-        
-        p.x += p.vx;
-        p.y += p.vy;
-        p.z += p.vz;
+        const globalTargetX = mouse.x + x1;
+        const globalTargetY = mouse.y + y2;
+        const globalTargetZ = z2;
 
-        // 3D Projection scale based on the particle's physical Z position
-        let scale = 1000 / (1000 + p.z);
+        const dx = globalTargetX - p.x;
+        const dy = globalTargetY - p.y;
+        const dz = globalTargetZ - p.z;
 
-        // Only draw foreground particles (closer to the camera, meaning p.z < 0)
-        // This completely removes the lighter, faded 'background' particles
+        p.vx += dx * p.spring * dt60;
+        p.vy += dy * p.spring * dt60;
+        p.vz += dz * p.spring * dt60;
+
+        const damp = Math.pow(p.friction, dt60);
+        p.vx *= damp;
+        p.vy *= damp;
+        p.vz *= damp;
+
+        p.x += p.vx * dt60;
+        p.y += p.vy * dt60;
+        p.z += p.vz * dt60;
+
+        const scale = 1000 / (1000 + p.z);
+
         if (p.z < 0) {
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.baseRadius * Math.abs(scale), 0, Math.PI * 2);
-            
-            // Calculate physical 2D distance from smoothed cursor to fade them out when close
-            let distToCursor = Math.sqrt(Math.pow(p.x - mouse.x, 2) + Math.pow(p.y - mouse.y, 2));
-            // Fades completely to 0 opacity when within 100px of the cursor, ramps to full at 500px away
-            let intensity = Math.min(1, Math.max(0, (distToCursor - 100) / 400));
-            
-            ctx.fillStyle = p.color; // Use the subtly blended color assigned to this particle
+
+            const cx = p.x - mouse.x;
+            const cy = p.y - mouse.y;
+            const distToCursor = Math.sqrt(cx * cx + cy * cy);
+            const intensity = Math.min(1, Math.max(0, (distToCursor - 100) / 400));
+
+            ctx.fillStyle = p.color;
             ctx.globalAlpha = intensity;
             ctx.fill();
         }
-    });
+    }
 
-    requestAnimationFrame(animate);
+    ctx.globalAlpha = 1;
+    particleRafId = requestAnimationFrame(animate);
 }
 
-animate();
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        if (particleRafId !== null) {
+            cancelAnimationFrame(particleRafId);
+            particleRafId = null;
+        }
+        lastTime = 0;
+    } else if (particleRafId === null) {
+        lastTime = 0;
+        particleRafId = requestAnimationFrame(animate);
+    }
+});
+
+particleRafId = requestAnimationFrame(animate);
