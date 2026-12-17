@@ -12,9 +12,9 @@
     if (!likeButton || !countEl || !labelEl) return;
 
     const STORAGE_KEYS = {
-        visitorId: 'openbuilds_visitor_id',
-        liked: 'openbuilds_site_liked',
-        count: 'openbuilds_local_likes'
+        visitorId: 'sanhith_visitor_id',
+        liked: 'sanhith_site_liked',
+        count: 'sanhith_local_likes'
     };
 
     // Clearly separated frontend-only store (swap for an API store when a backend is added)

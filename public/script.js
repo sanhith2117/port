@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return texCanvas.toDataURL('image/png');
     }
 
-    // BHARATH fixed-slot fluid Gaussian wave typography: middle normal at rest, others thin, smoothly tracks cursor
+    // Sanhith fixed-slot fluid Gaussian wave typography: middle normal at rest, others thin, smoothly tracks cursor
     const introName = document.getElementById('intro-name');
     if (introName) {
         const metalTexUrl = createSteelTextureDataUrl();
